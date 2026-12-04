@@ -1,0 +1,3405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#070b14">
+<title>Immersive Ad Player Ultimate Pro</title>
+<style>
+  /* ================= DESIGN TOKENS & RESET ================= */
+  :root {
+    --bg-main: #070b14;
+    --bg-surface: #111827;
+    --bg-card: #161f33;
+    --bg-elevated: #1e293b;
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-green: #22c55e;
+    --accent-green-glow: rgba(34, 197, 94, 0.38);
+    --accent-blue: #38bdf8;
+    --accent-indigo: #6366f1;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  input, select, button, textarea {
+    font-family: inherit;
+    outline: none;
+  }
+
+  /* ================= APP SHELL & VIEWS ================= */
+  .view-screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--bg-main);
+    z-index: 10;
+  }
+
+  .view-screen.active {
+    display: flex;
+  }
+
+  /* ================= 1. HOME SCREEN ================= */
+  #homeView {
+    background: radial-gradient(circle at 50% 42%, #0f1d35 0%, #070b14 68%);
+    justify-content: space-between;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .home-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 10px;
+    gap: 8px;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
+  }
+
+  .mode-chip {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .home-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .start-ring-outer {
+    width: 224px;
+    height: 224px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.22) 0%, rgba(34, 197, 94, 0.03) 70%);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    animation: pulseRing 2.6s infinite ease-in-out;
+  }
+
+  @keyframes pulseRing {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.25); }
+    50% { transform: scale(1.03); box-shadow: 0 0 42px 8px rgba(34, 197, 94, 0.22); }
+  }
+
+  #bigStartBtn {
+    width: 176px;
+    height: 176px;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(145deg, #22c55e, #15803d);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 18px 40px var(--accent-green-glow), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+    transition: transform 0.14s ease, box-shadow 0.2s ease;
+  }
+
+  #bigStartBtn:active {
+    transform: scale(0.93);
+    box-shadow: 0 8px 20px var(--accent-green-glow);
+  }
+
+  #bigStartBtn svg {
+    width: 44px;
+    height: 44px;
+    fill: #fff;
+    margin-left: 4px;
+  }
+
+  #bigStartBtn span {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+
+  .home-subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .home-subtitle strong {
+    color: var(--text-primary);
+  }
+
+  .status-pills-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .schedule-pill {
+    display: inline-block;
+    font-size: 11px;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 12px 16px 18px;
+    background: rgba(17, 24, 39, 0.92);
+    border-top: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 11px 8px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .nav-btn:active {
+    transform: scale(0.96);
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--text-primary);
+  }
+
+  .nav-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .nav-btn span {
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    background: var(--accent-blue);
+    color: #04131d;
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ================= SUB-SCREEN HEADER ================= */
+  .sub-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    gap: 10px;
+  }
+
+  .sub-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .icon-btn:active { background: rgba(255, 255, 255, 0.12); }
+
+  .sub-title { font-size: 17px; font-weight: 700; }
+  .sub-subtitle { font-size: 11px; color: var(--text-secondary); }
+
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px 110px;
+  }
+
+  /* ================= 2. MX PLAYER STYLE MEDIA LIBRARY ================= */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 4px;
+    overflow-x: auto;
+    background: var(--bg-main);
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .filter-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .filter-chip.active {
+    background: var(--accent-blue);
+    color: #04131d;
+    border-color: var(--accent-blue);
+  }
+
+  .source-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px 8px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .source-tab {
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .source-tab.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+  }
+
+  .mx-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .mx-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 9px;
+  }
+
+  .mx-item.priority-item {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: linear-gradient(135deg, #161f33, #1f1e24);
+  }
+
+  .mx-item.expired-item { opacity: 0.6; }
+
+  .mx-thumb-wrap {
+    position: relative;
+    width: 100px;
+    height: 64px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0b1120;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .mx-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+  .mx-play-icon {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 10px;
+  }
+
+  .mx-duration {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  .mx-meta { flex: 1; min-width: 0; cursor: pointer; }
+
+  .mx-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 5px;
+  }
+
+  .mx-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .pill-offline { background: rgba(34, 197, 94, 0.16); color: #4ade80; padding: 2px 6px; border-radius: 5px; font-weight: 600; }
+  .pill-online { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; padding: 2px 6px; border-radius: 5px; font-weight: 600; }
+  .pill-image { background: rgba(236, 72, 153, 0.2); color: #f472b6; padding: 2px 6px; border-radius: 5px; font-weight: 600; }
+  .pill-cached { background: rgba(56, 189, 248, 0.18); color: #38bdf8; padding: 2px 6px; border-radius: 5px; font-weight: 600; }
+  .pill-priority { background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+  .pill-expired { background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+  .pill-cta { background: rgba(16, 185, 129, 0.18); color: #34d399; padding: 2px 6px; border-radius: 5px; font-weight: 600; }
+
+  .mx-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+
+  .mx-mini-btn {
+    width: 32px;
+    height: 30px;
+    border-radius: 7px;
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .mx-mini-btn.del { background: rgba(239, 68, 68, 0.14); color: #f87171; }
+  .mx-mini-btn.star.active { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
+
+  .empty-state { text-align: center; padding: 56px 20px; color: var(--text-secondary); }
+  .empty-state svg { width: 52px; height: 52px; stroke: var(--text-muted); margin-bottom: 12px; }
+
+  .fab-plus {
+    position: fixed;
+    bottom: 24px;
+    right: 22px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #fff;
+    font-size: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(2, 132, 199, 0.5);
+    cursor: pointer;
+    z-index: 30;
+  }
+
+  .fab-plus:active { transform: scale(0.92); }
+
+  .link-lock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(99, 102, 241, 0.45);
+    background: rgba(99, 102, 241, 0.16);
+    color: #c7d2fe;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ================= 3. DASHBOARD & SETTINGS ================= */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+
+  .stat-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 5px; }
+  .stat-value { font-size: 23px; font-weight: 800; color: var(--text-primary); }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    gap: 12px;
+  }
+
+  .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .setting-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .setting-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* Toggle Switch */
+  .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background-color: #334155; transition: 0.25s; border-radius: 999px; }
+  .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: #fff; transition: 0.25s; border-radius: 50%; }
+  input:checked + .slider { background-color: var(--accent-green); }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  /* Range Slider */
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .range-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent-blue);
+    height: 6px;
+  }
+  .range-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-blue);
+    min-width: 38px;
+    text-align: right;
+  }
+
+  .input-field, .select-field, .textarea-field {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #0b1120;
+    color: #fff;
+    font-size: 13px;
+  }
+
+  .input-compact { width: 82px; text-align: center; padding: 8px; }
+  .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
+  .segmented-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  .segmented-btn {
+    padding: 9px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: #0b1120;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .segmented-btn.active { background: rgba(34, 197, 94, 0.16); border-color: var(--accent-green); color: #4ade80; }
+  .segmented-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .btn { padding: 10px 14px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: #0284c7; color: #fff; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-ghost { background: transparent; border: 1px solid #475569; color: #cbd5e1; }
+  .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+  .btn-full { width: 100%; }
+
+  .badge-ok { color: #4ade80; font-size: 12px; font-weight: 700; }
+  .badge-warn { color: #facc15; font-size: 12px; font-weight: 700; }
+
+  .storage-bar-track {
+    width: 100%;
+    height: 10px;
+    background: #0b1120;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 12px;
+    border: 1px solid var(--border-subtle);
+    display: flex;
+  }
+  .storage-bar-offline { height: 100%; background: #22c55e; transition: width 0.3s; }
+  .storage-bar-cache { height: 100%; background: #38bdf8; transition: width 0.3s; }
+
+  .analytics-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    gap: 10px;
+  }
+  .analytics-row:last-child { border-bottom: none; }
+  .analytics-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52%; }
+  .analytics-metrics { display: flex; gap: 8px; font-size: 11px; color: var(--text-secondary); flex-shrink: 0; }
+
+  /* Excluded Apps Picker List */
+  .app-check-list {
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .app-check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0b1120;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    gap: 10px;
+  }
+  .app-check-info { min-width: 0; flex: 1; }
+  .app-check-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-check-pkg { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ================= 4. STEALTH STANDBY SCREEN ================= */
+  #standbyScreen { display: none; position: fixed; inset: 0; background: #000000; z-index: 100; }
+  #secretStopZone { position: fixed; bottom: 0; right: 0; width: 72px; height: 72px; background: transparent; border: none; z-index: 105; }
+
+  /* ================= 5. FULL IMMERSIVE AD OVERLAY (VIDEO + IMAGE POSTER #17) ================= */
+  #videoOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  #adVideo, #adImage {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    pointer-events: none;
+  }
+
+  #adImage { display: none; }
+  #adVideo.fill-mode, #adImage.fill-mode { object-fit: cover; }
+
+  #topProgressTrack {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.22);
+    z-index: 10001;
+  }
+
+  #topProgressBar {
+    width: 0%;
+    height: 100%;
+    background: #ffffff;
+    transition: width 0.12s linear;
+  }
+
+  #muteToggleBtn {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 10002;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  #adControlBox { position: fixed; top: 16px; right: 16px; z-index: 10002; }
+
+  #countdownBadge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  #closeAdBtn {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    font-size: 16px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #closeAdBtn:active { transform: scale(0.9); }
+
+  /* Feature #19: Custom Brand Watermark / Subtle "Ad" Badge */
+  #adWatermarkBadge {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 16px;
+    z-index: 10002;
+    background: rgba(0, 0, 0, 0.55);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+
+  /* Optional Clickable Action Button */
+  #adActionBtn {
+    display: none;
+    position: fixed;
+    bottom: 24px;
+    right: 16px;
+    z-index: 10002;
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* ================= PREVIEW MODAL ================= */
+  #previewModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.96);
+    z-index: 15000;
+    flex-direction: column;
+  }
+  .preview-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: rgba(15, 23, 42, 0.8); }
+  #previewVideo, #previewImage { flex: 1; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  #previewImage { display: none; }
+
+  /* ================= MODALS & SHEETS ================= */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    z-index: 20000;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: var(--bg-surface);
+    border: 1px solid #334155;
+    border-radius: 18px;
+    padding: 20px;
+    width: 100%;
+    max-width: 390px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-card h3 { font-size: 16px; margin-bottom: 6px; }
+  .modal-card p { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; }
+  .field-group { margin-bottom: 12px; }
+  .field-label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+  .modal-error { color: #f87171; font-size: 12px; min-height: 18px; margin: 6px 0; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
+
+  .sheet-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 18000;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+
+  .sheet-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--bg-surface);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border-top: 1px solid #334155;
+    padding: 18px 18px 28px;
+  }
+  .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: #475569; margin: 0 auto 16px; }
+  .sheet-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .sheet-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+  #toast {
+    position: fixed;
+    bottom: 92px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s, transform 0.22s;
+    z-index: 30000;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  #localFileInput, #backupFileInput { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. HOME SCREEN ==================== -->
+<div id="homeView" class="view-screen active">
+  <div class="home-topbar">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>Kiosk Ad Player</span>
+    </div>
+    <div class="mode-chip" id="homeModeChip">Both • All Time</div>
+  </div>
+
+  <div class="home-center">
+    <div class="start-ring-outer">
+      <button id="bigStartBtn" onclick="startService()" aria-label="Start Service">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <span>START</span>
+      </button>
+    </div>
+    <div class="home-subtitle">
+      Active Pool: <strong id="homeEligibleCount">0 Items</strong><br>
+      Interval: <strong id="homeIntervalText">4 min</strong> • Skip: <strong id="homeSkipText">5s</strong>
+      <div class="status-pills-wrap" id="homePillsWrap"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="requestPasswordForSettings()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>🔒 Settings</span>
+    </button>
+
+    <button class="nav-btn" onclick="openView('dashboardView')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>Dashboard</span>
+    </button>
+
+    <button class="nav-btn" onclick="requestPasswordForTotalVideos()">
+      <span class="nav-badge" id="navVideoBadge">0</span>
+      <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <span>🔒 Total Media</span>
+    </button>
+  </div>
+</div>
+
+<!-- ==================== 2. MX PLAYER STYLE MEDIA LIBRARY (VIDEOS + POSTERS #17) ==================== -->
+<div id="videosView" class="view-screen">
+  <div class="sub-header">
+    <div class="sub-header-left">
+      <button class="icon-btn" onclick="openView('homeView')" aria-label="Back">←</button>
+      <div>
+        <div class="sub-title">Total Media</div>
+        <div class="sub-subtitle" id="mxLibrarySubtitle">0 items in library</div>
+      </div>
+    </div>
+    <button class="link-lock-btn" onclick="requestPasswordForLinks()">
+      🔒 Links & Sync
+    </button>
+  </div>
+
+  <div class="filter-bar" id="libraryDateFilters">
+    <button class="filter-chip active" data-range="all" onclick="setLibraryDateFilter('all')">All Media</button>
+    <button class="filter-chip" data-range="today" onclick="setLibraryDateFilter('today')">Today</button>
+    <button class="filter-chip" data-range="week" onclick="setLibraryDateFilter('week')">Last Week</button>
+    <button class="filter-chip" data-range="month" onclick="setLibraryDateFilter('month')">Last Month</button>
+  </div>
+
+  <div class="source-tabs" id="librarySourceTabs">
+    <button class="source-tab active" data-src="all" onclick="setLibrarySourceFilter('all')">All</button>
+    <button class="source-tab" data-src="file" onclick="setLibrarySourceFilter('file')">Offline</button>
+    <button class="source-tab" data-src="url" onclick="setLibrarySourceFilter('url')">Online</button>
+    <button class="source-tab" data-src="image" onclick="setLibrarySourceFilter('image')">Posters</button>
+  </div>
+
+  <div class="scroll-body">
+    <div class="mx-list" id="mxVideoList"></div>
+  </div>
+
+  <button class="fab-plus" onclick="openAddSheet()" aria-label="Add Media">+</button>
+  <!-- Feature #17: Accepts both videos and poster images -->
+  <input type="file" id="localFileInput" accept="video/*,image/*" multiple>
+</div>
+
+<!-- ==================== 3. ONLINE LINKS & REMOTE SYNC SCREEN ==================== -->
+<div id="onlineLinksView" class="view-screen">
+  <div class="sub-header">
+    <div class="sub-header-left">
+      <button class="icon-btn" onclick="openView('videosView')" aria-label="Back">←</button>
+      <div>
+        <div class="sub-title">Online Links & Sync</div>
+        <div class="sub-subtitle">Videos, Image Posters & Remote JSON</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-body">
+    <div class="card">
+      <div class="card-title">Naya Online Video ya Poster Link Add Karein</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <input type="text" id="onlineTitleInput" class="input-field" placeholder="Ad Title (Optional)">
+        <input type="url" id="onlineUrlInput" class="input-field" placeholder="Direct Link (.mp4 / .webm / .jpg / .png)">
+        <select id="onlineKindInput" class="select-field">
+          <option value="auto">Auto Detect (Video / Image Poster)</option>
+          <option value="video">Video (.mp4 / .webm)</option>
+          <option value="image">Image Poster (.jpg / .png)</option>
+        </select>
+        <input type="text" id="onlineCtaTextInput" class="input-field" placeholder="Optional Button Text (e.g. Learn More / WhatsApp)">
+        <input type="url" id="onlineCtaUrlInput" class="input-field" placeholder="Optional Action URL (https://... or https://wa.me/...)">
+        <button class="btn btn-primary btn-full" onclick="addOnlineLink()">+ Save & Auto-Cache Link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🌐 Remote Playlist Sync (JSON)</span>
+        <button class="btn btn-sm btn-success" onclick="syncRemotePlaylist(true)">Sync Now</button>
+      </div>
+      <p style="font-size:11px;color:var(--text-secondary);margin-bottom:10px;line-height:1.5;">
+        Format: <code style="color:#38bdf8;">[{"title":"Ad 1","url":"https://.../ad.mp4","mediaKind":"video","actionUrl":"https://...","actionText":"Order","priority":true,"expiryDate":"2026-12-31","dailyCap":5}]</code>
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="url" id="remotePlaylistUrlInput" class="input-field" placeholder="https://yourserver.com/playlist.json">
+        <button class="btn btn-primary" onclick="saveRemotePlaylistUrl()">Save</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Auto-Sync on App Start</div>
+          <div class="setting-desc" id="lastSyncText">Last sync: Never</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAutoSync" onchange="updateSetting('autoSyncRemote', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Saved Online Links (<span id="onlineLinksCount">0</span>)</span>
+        <button class="btn btn-sm btn-primary" onclick="cacheAllOnlineVideos()">⬇ Cache All</button>
+      </div>
+      <div class="mx-list" id="onlineOnlyList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 4. DASHBOARD (ANALYTICS + EXPORT #20 + STORAGE #22) ==================== -->
+<div id="dashboardView" class="view-screen">
+  <div class="sub-header">
+    <div class="sub-header-left">
+      <button class="icon-btn" onclick="openView('homeView')" aria-label="Back">←</button>
+      <div>
+        <div class="sub-title">Dashboard & Reports</div>
+        <div class="sub-subtitle">Analytics, Export & Storage Manager</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-body">
+    <!-- Feature #9 & #20: Analytics + WhatsApp/CSV Export -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 Play Analytics Report</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm btn-success" onclick="shareAnalyticsReport()">📤 WhatsApp</button>
+          <button class="btn btn-sm btn-primary" onclick="exportAnalyticsCSV()">⬇ CSV</button>
+          <button class="btn btn-sm btn-ghost" onclick="resetAnalytics()">Reset</button>
+        </div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:10px;">
+        <div class="stat-card" style="background:#0b1120;">
+          <div class="stat-label">Total Plays (Today)</div>
+          <div class="stat-value" style="color:#38bdf8;" id="anaPlaysTotal">0</div>
+        </div>
+        <div class="stat-card" style="background:#0b1120;">
+          <div class="stat-label">Completed Full</div>
+          <div class="stat-value" style="color:#4ade80;" id="anaCompletes">0</div>
+        </div>
+        <div class="stat-card" style="background:#0b1120;">
+          <div class="stat-label">Skipped (✕)</div>
+          <div class="stat-value" style="color:#fbbf24;" id="anaSkips">0</div>
+        </div>
+        <div class="stat-card" style="background:#0b1120;">
+          <div class="stat-label">Action Clicks</div>
+          <div class="stat-value" style="color:#c084fc;" id="anaClicks">0</div>
+        </div>
+      </div>
+      <div id="perVideoAnalyticsList"></div>
+    </div>
+
+    <!-- Feature #22: Storage Manager & Auto-Clean Expired -->
+    <div class="card">
+      <div class="card-title">
+        <span>💾 Storage Manager</span>
+        <span id="storageTotalLabel" style="font-size:12px;color:var(--accent-blue);">0 MB</span>
+      </div>
+      <div class="storage-bar-track">
+        <div id="storageBarOffline" class="storage-bar-offline" style="width:0%;"></div>
+        <div id="storageBarCache" class="storage-bar-cache" style="width:0%;"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label" style="color:#4ade80;">● Offline Videos & Posters</span>
+        <span class="setting-label" id="storageOfflineSize">0 MB</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label" style="color:#38bdf8;">● Cached Online Media</span>
+        <span class="setting-label" id="storageCacheSize">0 MB</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label" style="color:#f87171;">● Expired Ads</span>
+        <span class="setting-label" id="storageExpiredCount">0</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button class="btn btn-amber btn-sm" onclick="clearOnlineCache()">🧹 Clear Cache</button>
+        <button class="btn btn-danger btn-sm" onclick="cleanExpiredVideos(true)">🗑 Clean Expired</button>
+      </div>
+    </div>
+
+    <!-- Library Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Media</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Offline / Cached</div>
+        <div class="stat-value" style="color:#4ade80;" id="statOffline">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Posters (Images)</div>
+        <div class="stat-value" style="color:#f472b6;" id="statPosters">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Daily Cap Used</div>
+        <div class="stat-value" style="color:#38bdf8;" id="statDailyCap">0/∞</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">System & Protection Status</div>
+      <div class="setting-row">
+        <span class="setting-label">Background Alarm Engine</span>
+        <span id="permNative" class="badge-ok">Checking...</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Excluded Apps Protection</span>
+        <span id="dashExcludedStatus" class="badge-ok">OFF</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Low Battery Auto-Pause</span>
+        <span id="dashBatteryStatus" class="badge-ok">20%</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Hide from Recent Apps</span>
+        <span id="dashRecentsStatus" class="badge-ok">ON</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Active Hours Schedule</span>
+        <span id="dashHoursStatus" class="badge-ok">24/7</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 5. SETTINGS SCREEN (ALL 22 FEATURES CONTROL) ==================== -->
+<div id="settingsView" class="view-screen">
+  <div class="sub-header">
+    <div class="sub-header-left">
+      <button class="icon-btn" onclick="openView('homeView')" aria-label="Back">←</button>
+      <div>
+        <div class="sub-title">Settings (Pro V2)</div>
+        <div class="sub-subtitle">Full Ad Network & Stealth Control</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-body">
+    <!-- 1. Source & Date Filters -->
+    <div class="card">
+      <div class="card-title">1. Source & Date Filters</div>
+      <div class="field-group">
+        <span class="field-label">Media Source</span>
+        <div class="segmented-group" id="sourceModeGroup">
+          <button class="segmented-btn" data-mode="both" onclick="updateSetting('playSource', 'both')">Both</button>
+          <button class="segmented-btn" data-mode="offline" onclick="updateSetting('playSource', 'offline')">Only Offline</button>
+          <button class="segmented-btn" data-mode="online" onclick="updateSetting('playSource', 'online')">Only Online</button>
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom:0;">
+        <span class="field-label">Playback Date Filter</span>
+        <div class="segmented-group segmented-2" id="dateModeGroup">
+          <button class="segmented-btn" data-range="all" onclick="updateSetting('playDateRange', 'all')">All Media</button>
+          <button class="segmented-btn" data-range="today" onclick="updateSetting('playDateRange', 'today')">Today</button>
+          <button class="segmented-btn" data-range="week" onclick="updateSetting('playDateRange', 'week')">Last Week</button>
+          <button class="segmented-btn" data-range="month" onclick="updateSetting('playDateRange', 'month')">Last Month</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Timer, Poster Duration & Frequency Cap (#7, #17, #18) -->
+    <div class="card">
+      <div class="card-title">2. Timer, Poster & Daily Limit</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Interval Time (Minutes)</div>
+          <div class="setting-desc">Har kitne minute baad naya ad aaye</div>
+        </div>
+        <input type="number" id="settingInterval" class="input-field input-compact" min="1" max="120" value="4" onchange="saveNumericSettings()">
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Skip Countdown (Seconds)</div>
+          <div class="setting-desc">✕ button show hone ka time</div>
+        </div>
+        <input type="number" id="settingSkip" class="input-field input-compact" min="1" max="60" value="5" onchange="saveNumericSettings()">
+      </div>
+      <!-- Feature #17: Image Poster Display Duration -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Poster Ad Duration (Seconds)</div>
+          <div class="setting-desc">Image banner kitne second show rahe</div>
+        </div>
+        <input type="number" id="settingPosterSec" class="input-field input-compact" min="5" max="120" value="12" onchange="saveNumericSettings()">
+      </div>
+      <!-- Feature #18: Daily Play Limit -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Daily Play Limit (0 = Unlimited)</div>
+          <div class="setting-desc">Din mein zyada se zyada kitne ads chalein</div>
+        </div>
+        <input type="number" id="settingDailyLimit" class="input-field input-compact" min="0" max="500" value="0" onchange="saveNumericSettings()">
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Playback Order</div>
+          <div class="setting-desc">⭐ Priority items 3x zyada chalti hain</div>
+        </div>
+        <select id="settingOrder" class="select-field" style="width:130px;" onchange="updateSetting('playOrder', this.value)">
+          <option value="sequential">Sequential</option>
+          <option value="shuffle">Shuffle</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Auto-Close on Complete</div>
+          <div class="setting-desc">Video/Poster complete hone par khud band ho</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAutoClose" onchange="updateSetting('autoCloseOnEnd', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 3. Display, Brightness, Volume & Brand Badge (#5, #6, #16, #19) -->
+    <div class="card">
+      <div class="card-title">3. Display, Brightness, Volume & Badge</div>
+      <div class="field-group">
+        <span class="field-label">Screen Fit Mode</span>
+        <div class="segmented-group segmented-2" id="fitModeGroup">
+          <button class="segmented-btn" data-fit="contain" onclick="updateSetting('videoFit', 'contain')">Original Fit</button>
+          <button class="segmented-btn" data-fit="cover" onclick="updateSetting('videoFit', 'cover')">Full Fill (Zoom)</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Screen Rotation Mode</span>
+        <div class="segmented-group" id="rotationModeGroup">
+          <button class="segmented-btn" data-rot="video" onclick="updateSetting('rotationMode', 'video')">Auto Media</button>
+          <button class="segmented-btn" data-rot="portrait" onclick="updateSetting('rotationMode', 'portrait')">Portrait</button>
+          <button class="segmented-btn" data-rot="landscape" onclick="updateSetting('rotationMode', 'landscape')">Landscape</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Ad Sound Mode</span>
+        <div class="segmented-group segmented-2" id="soundModeGroup">
+          <button class="segmented-btn" data-sound="unmuted" onclick="updateSetting('soundMode', 'unmuted')">🔊 Normal Sound</button>
+          <button class="segmented-btn" data-sound="muted" onclick="updateSetting('soundMode', 'muted')">🔇 Start Muted</button>
+        </div>
+      </div>
+
+      <!-- Feature #16: Auto Brightness -->
+      <div class="setting-row" style="border-bottom:none;padding-bottom:4px;">
+        <div>
+          <div class="setting-label">☀️ Auto Ad Brightness</div>
+          <div class="setting-desc">Ad chalte waqt screen brightness set kare</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAutoBrightness" onchange="updateSetting('autoBrightnessEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="range-row">
+        <input type="range" id="rangeBrightness" min="10" max="100" value="80" oninput="document.getElementById('valBrightness').textContent=this.value+'%'" onchange="updateSetting('adBrightnessLevel', parseInt(this.value,10))">
+        <span class="range-val" id="valBrightness">80%</span>
+      </div>
+
+      <!-- Feature #16: Auto Volume -->
+      <div class="setting-row" style="border-bottom:none;padding-bottom:4px;">
+        <div>
+          <div class="setting-label">🔊 Auto Ad Volume</div>
+          <div class="setting-desc">Ad ke baad phone volume wapas normal ho</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAutoVolume" onchange="updateSetting('autoVolumeEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="range-row">
+        <input type="range" id="rangeVolume" min="0" max="100" value="65" oninput="document.getElementById('valVolume').textContent=this.value+'%'" onchange="updateSetting('adVolumeLevel', parseInt(this.value,10))">
+        <span class="range-val" id="valVolume">65%</span>
+      </div>
+
+      <!-- Feature #19: Custom Brand Watermark / Subtle Ad Badge -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">🏷️ Subtle "Ad" / Brand Badge</div>
+          <div class="setting-desc">Bottom-left mein chota transparent badge</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleWatermark" onchange="updateSetting('watermarkEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input type="text" id="settingWatermarkText" class="input-field" placeholder="Badge Text (e.g. Ad / MyBrand)" maxlength="24">
+        <button class="btn btn-primary btn-sm" onclick="saveWatermarkText()">Save</button>
+      </div>
+    </div>
+
+    <!-- 4. Smart Protection & Stealth (#1, #2, #3, #13, #14, #15, #22) -->
+    <div class="card">
+      <div class="card-title">4. Smart Protection, Battery & Stealth</div>
+
+      <!-- Feature #15: Hide from Recent Apps -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">👻 Hide from Recent Apps</div>
+          <div class="setting-desc">Minimize hone par Recent list mein na dikhe</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleHideRecents" onchange="updateSetting('hideFromRecents', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Feature #13: Smart Excluded Apps -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">🛡️ Smart Excluded Apps</div>
+          <div class="setting-desc" id="excludedAppsDesc">Selected apps (Camera/Games) par ad pause</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleExcludedApps" onchange="updateSetting('excludedAppsEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;margin:8px 0 10px;">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openExcludedAppsModal()">📱 Select Excluded Apps (<span id="excludedCountBadge">0</span>)</button>
+        <button class="btn btn-ghost btn-sm" onclick="openUsageAccessSettings()">Usage Perm</button>
+      </div>
+
+      <!-- Feature #14: Low Battery Auto-Pause -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">🔋 Low Battery Auto-Pause</div>
+          <div class="setting-desc">Charging na ho to is % se kam par pause</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleLowBattery" onchange="updateSetting('lowBatteryEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label" style="font-size:12px;color:var(--text-secondary);">Battery Threshold (%)</span>
+        <input type="number" id="settingBatteryThreshold" class="input-field input-compact" min="5" max="60" value="20" onchange="saveNumericSettings()">
+      </div>
+
+      <!-- Feature #1 & #3 & #11 & #22 -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Auto-Start on Phone Restart</div>
+          <div class="setting-desc">Restart par background service khud chalegi</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAutoBoot" onchange="updateSetting('autoStartOnBoot', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Smart Call Protection</div>
+          <div class="setting-desc">Phone call ke dauran ad pop-up na ho</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleCallProtect" onchange="updateSetting('callProtection', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Auto-Cache Online Media</div>
+          <div class="setting-desc">Zero buffering offline playback</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAutoCache" onchange="updateSetting('autoCacheOnline', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Feature #22: Auto-Clean Expired -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Auto-Delete Expired Media</div>
+          <div class="setting-desc">Expiry date guzarne par khud delete ho</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAutoCleanExpired" onchange="updateSetting('autoCleanExpired', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Feature #2: Active Hours -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Active Hours / Quiet Hours</div>
+          <div class="setting-desc">Sirf muqarrar time ke andar ads chalein</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleActiveHours" onchange="updateSetting('activeHoursEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="time-row" id="activeHoursInputs">
+        <div>
+          <span class="field-label">Start Time</span>
+          <input type="time" id="settingStartTime" class="input-field" value="09:00" onchange="saveTimeSchedule()">
+        </div>
+        <div>
+          <span class="field-label">End Time</span>
+          <input type="time" id="settingEndTime" class="input-field" value="22:00" onchange="saveTimeSchedule()">
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Feature #21: One-Click Backup & Restore (Multi-Phone Setup) -->
+    <div class="card">
+      <div class="card-title">5. 📦 Backup & Restore (Multi-Phone)</div>
+      <p style="font-size:11px;color:var(--text-secondary);margin-bottom:10px;line-height:1.5;">
+        Apni saari Settings, Active Hours, Excluded Apps, aur Online Links ko 1 click mein export karke doosre phone mein restore karein.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" onclick="exportBackupConfig()">📤 Export / Share</button>
+        <button class="btn btn-success btn-sm" onclick="openRestoreModal()">📥 Import / Restore</button>
+      </div>
+      <input type="file" id="backupFileInput" accept=".json,application/json">
+    </div>
+
+    <!-- 6. Security PIN & Stop Service -->
+    <div class="card">
+      <div class="card-title">6. Security Password / PIN</div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+        Ye PIN <b>Settings</b>, <b>Total Media</b>, <b>Online Links</b>, aur <b>Service Stop</b> par lagta hai. (Default: <b>1234</b>)
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input type="password" id="newPinInput" class="input-field" placeholder="Naya Password/PIN (min 4)" maxlength="12">
+        <button class="btn btn-primary" onclick="saveNewPassword()">Save</button>
+      </div>
+      <button class="btn btn-danger btn-full" onclick="stopService(); showToast('Background service stopped');">⏹ Stop Background Service</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 6. STEALTH STANDBY SCREEN ==================== -->
+<div id="standbyScreen">
+  <button id="secretStopZone" onclick="handleSecretStopTap()" aria-label="Secret Stop"></button>
+</div>
+
+<!-- ==================== 7. FULL IMMERSIVE AD OVERLAY (VIDEO + IMAGE POSTER) ==================== -->
+<div id="videoOverlay">
+  <div id="topProgressTrack">
+    <div id="topProgressBar"></div>
+  </div>
+
+  <button id="muteToggleBtn" onclick="toggleAdMute()" aria-label="Toggle Sound">🔇</button>
+
+  <div id="adControlBox">
+    <div id="countdownBadge">5</div>
+    <button id="closeAdBtn" onclick="closeAdVideo(false)" aria-label="Close">✕</button>
+  </div>
+
+  <!-- Feature #19: Subtle Ad / Brand Watermark -->
+  <div id="adWatermarkBadge">Ad</div>
+
+  <!-- Feature #8: Action CTA Button -->
+  <button id="adActionBtn" onclick="triggerAdActionUrl()">Learn More ↗</button>
+
+  <video id="adVideo" playsinline webkit-playsinline preload="auto"></video>
+  <!-- Feature #17: Fullscreen Image Poster -->
+  <img id="adImage" alt="">
+</div>
+
+<!-- ==================== 8. LIBRARY PREVIEW MODAL ==================== -->
+<div id="previewModal">
+  <div class="preview-top">
+    <div id="previewTitle" style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78%;">Media</div>
+    <button class="icon-btn" onclick="closePreview()">✕</button>
+  </div>
+  <video id="previewVideo" controls playsinline></video>
+  <img id="previewImage" alt="Preview">
+</div>
+
+<!-- ==================== 9. EDIT MEDIA PROPERTIES MODAL (#8, #10, #11, #18) ==================== -->
+<div id="editVideoModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>Ad Settings & Frequency Cap</h3>
+    <p id="editVideoNameDisplay">Media</p>
+
+    <div class="setting-row" style="margin-bottom:10px;">
+      <div>
+        <div class="setting-label">⭐ High Priority (Pin)</div>
+        <div class="setting-desc">Baaki items se 3x zyada play hogi</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="editPriorityToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">📊 Max Plays Per Day (0 = Unlimited)</span>
+      <input type="number" id="editDailyCapInput" class="input-field" min="0" max="200" placeholder="0">
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">📅 Expiry Date (Optional)</span>
+      <input type="date" id="editExpiryInput" class="input-field">
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">🔗 Action Button Text (e.g. Learn More / WhatsApp)</span>
+      <input type="text" id="editActionTextInput" class="input-field" placeholder="Learn More">
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">🌐 Action Button URL (Website or https://wa.me/...)</span>
+      <input type="url" id="editActionUrlInput" class="input-field" placeholder="https://example.com">
+    </div>
+
+    <button id="editCacheNowBtn" class="btn btn-primary btn-full" style="display:none;margin-bottom:8px;" onclick="cacheEditingVideoNow()">⬇ Cache This Online Media Offline</button>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeEditVideoModal()">Cancel</button>
+      <button class="btn btn-success" style="flex:1;" onclick="saveEditVideoModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 10. EXCLUDED APPS PICKER MODAL (#13) ==================== -->
+<div id="excludedAppsModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>Smart Excluded Apps 🛡️</h3>
+    <p id="usagePermStatusText">Select apps jahan ad pause rahe (Camera, Banking, Games).</p>
+    <input type="text" id="appSearchInput" class="input-field" placeholder="Search installed apps..." oninput="renderExcludedAppsList()">
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <input type="text" id="manualPkgInput" class="input-field" placeholder="Manual package (e.g. com.whatsapp)">
+      <button class="btn btn-primary btn-sm" onclick="addManualExcludedPkg()">Add</button>
+    </div>
+    <div class="app-check-list" id="excludedAppsList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1;" onclick="openUsageAccessSettings()">Usage Perm</button>
+      <button class="btn btn-success" style="flex:1;" onclick="closeExcludedAppsModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 11. RESTORE BACKUP MODAL (#21) ==================== -->
+<div id="restoreModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>Import / Restore Backup 📦</h3>
+    <p>Backup JSON file select karein ya copy kiya hua backup text neeche paste karein.</p>
+    <button class="btn btn-primary btn-full" style="margin-bottom:10px;" onclick="document.getElementById('backupFileInput').click()">📁 Choose Backup .json File</button>
+    <textarea id="restoreJsonTextarea" class="textarea-field" rows="5" placeholder='Paste backup JSON here...'></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeRestoreModal()">Cancel</button>
+      <button class="btn btn-success" style="flex:1;" onclick="applyRestoreFromTextarea()">Restore Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 12. ADD ACTION SHEET (+ BUTTON) ==================== -->
+<div id="addSheet" class="sheet-backdrop" onclick="if(event.target===this) closeAddSheet()">
+  <div class="sheet-card">
+    <div class="sheet-handle"></div>
+    <button class="sheet-option" onclick="triggerLocalStoragePicker()">
+      <div class="sheet-icon" style="background:rgba(34,197,94,0.16);color:#4ade80;">📁</div>
+      <div>
+        <div style="font-size:15px;font-weight:700;">Phone Storage Se Videos ya Posters Add Karein</div>
+        <div style="font-size:12px;color:var(--text-secondary);">Videos (.mp4) aur Image Posters (.jpg/.png) dono supported</div>
+      </div>
+    </button>
+
+    <button class="sheet-option" onclick="closeAddSheet(); requestPasswordForLinks();">
+      <div class="sheet-icon" style="background:rgba(99,102,241,0.18);color:#a5b4fc;">🔒</div>
+      <div>
+        <div style="font-size:15px;font-weight:700;">Online Links & Remote Playlist Sync</div>
+        <div style="font-size:12px;color:var(--text-secondary);">Password protected section open hoga</div>
+      </div>
+    </button>
+  </div>
+</div>
+
+<!-- ==================== 13. UNIVERSAL PASSWORD MODAL ==================== -->
+<div id="passwordModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3 id="pwdModalTitle">Password Required</h3>
+    <p id="pwdModalDesc">Aage badhne ke liye apna password/PIN enter karein.</p>
+    <input type="password" id="pwdVerifyInput" class="input-field" placeholder="Enter Password / PIN" inputmode="numeric">
+    <div class="modal-error" id="pwdModalError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closePasswordModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="submitPasswordModal()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 14. DELETE CONFIRMATION MODAL ==================== -->
+<div id="deleteModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>Delete Media?</h3>
+    <p id="deleteModalText">Kya aap is item ko library se hatana chahte hain?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" style="flex:1;" onclick="confirmDeleteVideo()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  /* ================= SETTINGS & STATE ================= */
+  const DEFAULT_SETTINGS = {
+    playSource: 'both',
+    playDateRange: 'all',
+    intervalMin: 4,
+    skipSec: 5,
+    posterDurationSec: 12,       // #17
+    maxDailyPlays: 0,            // #18 (0 = unlimited)
+    playOrder: 'sequential',
+    password: '1234',
+    // Pro V1 (#1 - #12)
+    autoStartOnBoot: true,
+    activeHoursEnabled: false,
+    activeStartTime: '09:00',
+    activeEndTime: '22:00',
+    callProtection: true,
+    videoFit: 'contain',
+    rotationMode: 'video',
+    soundMode: 'unmuted',
+    autoCloseOnEnd: true,
+    autoCacheOnline: true,
+    remotePlaylistUrl: '',
+    autoSyncRemote: false,
+    lastSyncTime: 0,
+    // Pro V2 (#13 - #22)
+    excludedAppsEnabled: false,  // #13
+    excludedPackages: [],        // #13
+    lowBatteryEnabled: true,     // #14
+    lowBatteryThreshold: 20,     // #14
+    hideFromRecents: true,       // #15
+    autoBrightnessEnabled: false,// #16
+    adBrightnessLevel: 80,       // #16
+    autoVolumeEnabled: false,    // #16
+    adVolumeLevel: 65,           // #16
+    watermarkEnabled: false,     // #19
+    watermarkText: 'Ad',         // #19
+    autoCleanExpired: false      // #22
+  };
+
+  let settings = loadSettings();
+  let analytics = loadAnalytics();
+  let db = null;
+  let videos = [];
+  let isDbLoaded = false;
+  let pendingNativeTrigger = false;
+  let installedAppsCache = [];
+
+  let libDateFilter = 'all';
+  let libSourceFilter = 'all';
+
+  let isServiceRunning = false;
+  let isVideoPlaying = false;
+  let canCloseAd = false;
+  let pendingPlayOnUnlock = false;
+  let currentPlayingItem = null;
+  let currentIndex = parseInt(localStorage.getItem('kiosk_ad_idx') || '0', 10) || 0;
+  let nextPlayTimestamp = 0;
+  let loopInterval = null;
+  let skipTimer = null;
+  let posterProgressTimer = null;
+  let currentObjectUrl = null;
+  let previewObjectUrl = null;
+  let wakeLock = null;
+
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+
+  let activePasswordAction = null;
+  let pendingDeleteId = null;
+  let editingVideoId = null;
+
+  const adVideo = document.getElementById('adVideo');
+  const adImage = document.getElementById('adImage');
+  const videoOverlay = document.getElementById('videoOverlay');
+  const standbyScreen = document.getElementById('standbyScreen');
+  const topProgressBar = document.getElementById('topProgressBar');
+  const countdownBadge = document.getElementById('countdownBadge');
+  const closeAdBtn = document.getElementById('closeAdBtn');
+  const muteToggleBtn = document.getElementById('muteToggleBtn');
+  const adActionBtn = document.getElementById('adActionBtn');
+  const adWatermarkBadge = document.getElementById('adWatermarkBadge');
+
+  /* ================= TOAST ================= */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  /* ================= SETTINGS & NATIVE SYNC ================= */
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kiosk_ad_settings_v3') || '{}');
+      return { ...DEFAULT_SETTINGS, ...saved };
+    } catch (e) {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+
+  function persistSettings() {
+    try {
+      localStorage.setItem('kiosk_ad_settings_v3', JSON.stringify(settings));
+    } catch (e) {}
+    syncSettingsUI();
+    syncConfigToNative();
+    updateHomeAndDashboardStats();
+  }
+
+  function syncConfigToNative() {
+    if (!isNativeApk()) return;
+    try {
+      const [sH, sM] = (settings.activeStartTime || '09:00').split(':').map(n => parseInt(n, 10) || 0);
+      const [eH, eM] = (settings.activeEndTime || '22:00').split(':').map(n => parseInt(n, 10) || 0);
+      if (typeof window.Android.syncNativeConfig === 'function') {
+        window.Android.syncNativeConfig(
+          settings.intervalMin * 60 * 1000,
+          !!settings.autoStartOnBoot,
+          !!settings.activeHoursEnabled,
+          sH, sM, eH, eM,
+          !!settings.callProtection
+        );
+      }
+      if (typeof window.Android.syncNativeConfigV2 === 'function') {
+        window.Android.syncNativeConfigV2(
+          !!settings.excludedAppsEnabled,
+          (settings.excludedPackages || []).join(','),
+          !!settings.lowBatteryEnabled,
+          settings.lowBatteryThreshold || 20,
+          !!settings.hideFromRecents,
+          !!settings.autoBrightnessEnabled,
+          settings.adBrightnessLevel || 80,
+          !!settings.autoVolumeEnabled,
+          settings.adVolumeLevel || 65
+        );
+      }
+    } catch (e) {}
+  }
+
+  function updateSetting(key, value) {
+    settings[key] = value;
+    persistSettings();
+    if (key === 'autoCleanExpired' && value) cleanExpiredVideos(false);
+    showToast('Setting save ho gayi');
+  }
+
+  function saveNumericSettings() {
+    settings.intervalMin = Math.max(1, Math.min(120, parseInt(document.getElementById('settingInterval').value, 10) || 4));
+    settings.skipSec = Math.max(1, Math.min(60, parseInt(document.getElementById('settingSkip').value, 10) || 5));
+    settings.posterDurationSec = Math.max(5, Math.min(120, parseInt(document.getElementById('settingPosterSec').value, 10) || 12));
+    settings.maxDailyPlays = Math.max(0, Math.min(500, parseInt(document.getElementById('settingDailyLimit').value, 10) || 0));
+    settings.lowBatteryThreshold = Math.max(5, Math.min(60, parseInt(document.getElementById('settingBatteryThreshold').value, 10) || 20));
+    persistSettings();
+    showToast('Settings updated');
+  }
+
+  function saveTimeSchedule() {
+    settings.activeStartTime = document.getElementById('settingStartTime').value || '09:00';
+    settings.activeEndTime = document.getElementById('settingEndTime').value || '22:00';
+    persistSettings();
+    showToast('Active hours updated');
+  }
+
+  function saveWatermarkText() {
+    settings.watermarkText = document.getElementById('settingWatermarkText').value.trim() || 'Ad';
+    persistSettings();
+    showToast('Badge text saved');
+  }
+
+  function saveNewPassword() {
+    const input = document.getElementById('newPinInput');
+    const val = input.value.trim();
+    if (val.length < 4) return showToast('Kam az kam 4 characters ka PIN rakhein');
+    settings.password = val;
+    input.value = '';
+    persistSettings();
+    showToast('Naya PIN save ho gaya');
+  }
+
+  function syncSettingsUI() {
+    document.querySelectorAll('#sourceModeGroup .segmented-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === settings.playSource));
+    document.querySelectorAll('#dateModeGroup .segmented-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.range === settings.playDateRange));
+    document.querySelectorAll('#fitModeGroup .segmented-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.fit === settings.videoFit));
+    document.querySelectorAll('#rotationModeGroup .segmented-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.rot === settings.rotationMode));
+    document.querySelectorAll('#soundModeGroup .segmented-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.sound === settings.soundMode));
+
+    document.getElementById('settingInterval').value = settings.intervalMin;
+    document.getElementById('settingSkip').value = settings.skipSec;
+    document.getElementById('settingPosterSec').value = settings.posterDurationSec;
+    document.getElementById('settingDailyLimit').value = settings.maxDailyPlays;
+    document.getElementById('settingOrder').value = settings.playOrder;
+    document.getElementById('toggleAutoClose').checked = !!settings.autoCloseOnEnd;
+
+    document.getElementById('toggleAutoBrightness').checked = !!settings.autoBrightnessEnabled;
+    document.getElementById('rangeBrightness').value = settings.adBrightnessLevel;
+    document.getElementById('valBrightness').textContent = `${settings.adBrightnessLevel}%`;
+
+    document.getElementById('toggleAutoVolume').checked = !!settings.autoVolumeEnabled;
+    document.getElementById('rangeVolume').value = settings.adVolumeLevel;
+    document.getElementById('valVolume').textContent = `${settings.adVolumeLevel}%`;
+
+    document.getElementById('toggleWatermark').checked = !!settings.watermarkEnabled;
+    document.getElementById('settingWatermarkText').value = settings.watermarkText || 'Ad';
+
+    document.getElementById('toggleHideRecents').checked = !!settings.hideFromRecents;
+    document.getElementById('toggleExcludedApps').checked = !!settings.excludedAppsEnabled;
+    document.getElementById('excludedCountBadge').textContent = (settings.excludedPackages || []).length;
+    document.getElementById('toggleLowBattery').checked = !!settings.lowBatteryEnabled;
+    document.getElementById('settingBatteryThreshold').value = settings.lowBatteryThreshold;
+
+    document.getElementById('toggleAutoBoot').checked = !!settings.autoStartOnBoot;
+    document.getElementById('toggleCallProtect').checked = !!settings.callProtection;
+    document.getElementById('toggleAutoCache').checked = !!settings.autoCacheOnline;
+    document.getElementById('toggleAutoCleanExpired').checked = !!settings.autoCleanExpired;
+    document.getElementById('toggleActiveHours').checked = !!settings.activeHoursEnabled;
+    document.getElementById('settingStartTime').value = settings.activeStartTime || '09:00';
+    document.getElementById('settingEndTime').value = settings.activeEndTime || '22:00';
+    document.getElementById('activeHoursInputs').style.opacity = settings.activeHoursEnabled ? '1' : '0.45';
+
+    document.getElementById('remotePlaylistUrlInput').value = settings.remotePlaylistUrl || '';
+    document.getElementById('toggleAutoSync').checked = !!settings.autoSyncRemote;
+    document.getElementById('lastSyncText').textContent = settings.lastSyncTime
+      ? `Last sync: ${new Date(settings.lastSyncTime).toLocaleString()}`
+      : 'Last sync: Never';
+  }
+
+  /* ================= ANALYTICS & EXPORT (#9, #18, #20) ================= */
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadAnalytics() {
+    try {
+      const data = JSON.parse(localStorage.getItem('kiosk_ad_analytics_v1') || '{}');
+      const isSameDay = data.todayKey === getTodayKey();
+      return {
+        todayKey: getTodayKey(),
+        totalPlays: data.totalPlays || 0,
+        todayPlays: isSameDay ? (data.todayPlays || 0) : 0,
+        todayByVideo: isSameDay ? (data.todayByVideo || {}) : {},
+        totalCompletes: data.totalCompletes || 0,
+        totalSkips: data.totalSkips || 0,
+        totalClicks: data.totalClicks || 0,
+        byVideo: data.byVideo || {}
+      };
+    } catch (e) {
+      return { todayKey: getTodayKey(), totalPlays: 0, todayPlays: 0, todayByVideo: {}, totalCompletes: 0, totalSkips: 0, totalClicks: 0, byVideo: {} };
+    }
+  }
+
+  function saveAnalytics() {
+    try { localStorage.setItem('kiosk_ad_analytics_v1', JSON.stringify(analytics)); } catch (e) {}
+  }
+
+  function ensureAnalyticsDay() {
+    const today = getTodayKey();
+    if (analytics.todayKey !== today) {
+      analytics.todayKey = today;
+      analytics.todayPlays = 0;
+      analytics.todayByVideo = {};
+    }
+  }
+
+  function recordAnalyticsEvent(videoItem, eventType) {
+    if (!videoItem) return;
+    ensureAnalyticsDay();
+    const vidKey = String(videoItem.id);
+    if (!analytics.byVideo[vidKey]) {
+      analytics.byVideo[vidKey] = { name: videoItem.name, plays: 0, completes: 0, skips: 0, clicks: 0 };
+    }
+    analytics.byVideo[vidKey].name = videoItem.name;
+
+    if (eventType === 'play') {
+      analytics.totalPlays++;
+      analytics.todayPlays++;
+      analytics.todayByVideo[vidKey] = (analytics.todayByVideo[vidKey] || 0) + 1;
+      analytics.byVideo[vidKey].plays++;
+    } else if (eventType === 'complete') {
+      analytics.totalCompletes++;
+      analytics.byVideo[vidKey].completes++;
+    } else if (eventType === 'skip') {
+      analytics.totalSkips++;
+      analytics.byVideo[vidKey].skips++;
+    } else if (eventType === 'click') {
+      analytics.totalClicks++;
+      analytics.byVideo[vidKey].clicks++;
+    }
+    saveAnalytics();
+  }
+
+  function resetAnalytics() {
+    analytics = { todayKey: getTodayKey(), totalPlays: 0, todayPlays: 0, todayByVideo: {}, totalCompletes: 0, totalSkips: 0, totalClicks: 0, byVideo: {} };
+    saveAnalytics();
+    updateHomeAndDashboardStats();
+    showToast('Analytics reset ho gaya');
+  }
+
+  function shareAnalyticsReport() {
+    ensureAnalyticsDay();
+    const lines = [
+      `📊 *Ad Player Analytics Report*`,
+      `📅 Date: ${getTodayKey()}`,
+      `▶ Total Plays: ${analytics.totalPlays} (Today: ${analytics.todayPlays})`,
+      `✅ Completed Full: ${analytics.totalCompletes}`,
+      `✕ Skipped: ${analytics.totalSkips}`,
+      `↗ Action Clicks: ${analytics.totalClicks}`,
+      ``,
+      `*Per-Ad Breakdown:*`
+    ];
+    const entries = Object.values(analytics.byVideo).sort((a, b) => b.plays - a.plays);
+    if (!entries.length) {
+      lines.push('No playback records yet.');
+    } else {
+      entries.forEach((item, i) => {
+        lines.push(`${i + 1}. ${item.name} — Plays: ${item.plays}, Full: ${item.completes}, Skip: ${item.skips}, Clicks: ${item.clicks}`);
+      });
+    }
+    const text = lines.join('\n');
+    shareTextViaNativeOrWeb('Ad Analytics Report', text);
+  }
+
+  function exportAnalyticsCSV() {
+    const rows = [['Ad Name', 'Total Plays', 'Completed Full', 'Skipped', 'Action Clicks']];
+    Object.values(analytics.byVideo).forEach(item => {
+      rows.push([
+        `"${String(item.name || '').replace(/"/g, '""')}"`,
+        item.plays,
+        item.completes,
+        item.skips,
+        item.clicks
+      ]);
+    });
+    const csv = rows.map(r => r.join(',')).join('\n');
+    if (isNativeApk() && typeof window.Android.shareTextReport === 'function') {
+      window.Android.shareTextReport(`Ad_Report_${getTodayKey()}.csv`, csv);
+    } else {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ad_report_${getTodayKey()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('CSV report downloaded');
+    }
+  }
+
+  function shareTextViaNativeOrWeb(title, text) {
+    if (isNativeApk() && typeof window.Android.shareTextReport === 'function') {
+      window.Android.shareTextReport(title, text);
+    } else if (navigator.share) {
+      navigator.share({ title, text }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast('Report clipboard mein copy ho gaya'));
+    } else {
+      showToast('Share supported nahi hai');
+    }
+  }
+
+  function renderDashboardAnalytics() {
+    ensureAnalyticsDay();
+    document.getElementById('anaPlaysTotal').innerHTML = `${analytics.totalPlays} <span style="font-size:12px;color:#94a3b8;">(${analytics.todayPlays} today)</span>`;
+    document.getElementById('anaCompletes').textContent = analytics.totalCompletes;
+    document.getElementById('anaSkips').textContent = analytics.totalSkips;
+    document.getElementById('anaClicks').textContent = analytics.totalClicks;
+
+    const listEl = document.getElementById('perVideoAnalyticsList');
+    const entries = Object.values(analytics.byVideo).sort((a, b) => b.plays - a.plays);
+    if (!entries.length) {
+      listEl.innerHTML = '<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px;">Abhi koi play record nahi hai.</div>';
+      return;
+    }
+    listEl.innerHTML = entries.slice(0, 10).map(item => `
+      <div class="analytics-row">
+        <div class="analytics-name">${escapeHtml(item.name)}</div>
+        <div class="analytics-metrics">
+          <span style="color:#38bdf8;">▶ ${item.plays}</span>
+          <span style="color:#4ade80;">✓ ${item.completes}</span>
+          <span style="color:#fbbf24;">✕ ${item.skips}</span>
+          ${item.clicks ? `<span style="color:#c084fc;">↗ ${item.clicks}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* ================= FEATURE #22: STORAGE MANAGER & EXPIRED CLEANER ================= */
+  function renderStorageManager() {
+    let offlineBytes = 0;
+    let cacheBytes = 0;
+    let expiredCount = 0;
+
+    videos.forEach(v => {
+      if (isVideoExpired(v)) expiredCount++;
+      if (v.type === 'file') {
+        offlineBytes += (v.blob && v.blob.size) || v.size || 0;
+      } else if (v.cached) {
+        cacheBytes += (v.cachedBlob && v.cachedBlob.size) || v.size || 0;
+      }
+    });
+
+    const totalBytes = offlineBytes + cacheBytes;
+    const offPct = totalBytes > 0 ? (offlineBytes / totalBytes) * 100 : 0;
+    const cachePct = totalBytes > 0 ? (cacheBytes / totalBytes) * 100 : 0;
+
+    document.getElementById('storageTotalLabel').textContent = formatBytes(totalBytes) || '0 MB';
+    document.getElementById('storageOfflineSize').textContent = formatBytes(offlineBytes) || '0 MB';
+    document.getElementById('storageCacheSize').textContent = formatBytes(cacheBytes) || '0 MB';
+    document.getElementById('storageExpiredCount').textContent = `${expiredCount} item${expiredCount === 1 ? '' : 's'}`;
+    document.getElementById('storageBarOffline').style.width = `${offPct}%`;
+    document.getElementById('storageBarCache').style.width = `${cachePct}%`;
+  }
+
+  async function clearOnlineCache() {
+    const cachedItems = videos.filter(v => v.type === 'url' && v.cached);
+    if (!cachedItems.length) return showToast('Koi online cache nahi hai');
+    for (const item of cachedItems) {
+      item.cached = false;
+      item.cachedBlob = null;
+      item.size = 0;
+      await putVideoRecord(item);
+    }
+    loadAllVideos();
+    showToast(`${cachedItems.length} cached item(s) clear ho gaye`);
+  }
+
+  async function cleanExpiredVideos(showFeedback = true) {
+    const expired = videos.filter(v => isVideoExpired(v));
+    if (!expired.length) {
+      if (showFeedback) showToast('Koi expired media nahi hai');
+      return;
+    }
+    for (const item of expired) {
+      await new Promise((resolve) => {
+        const tx = db.transaction('videos', 'readwrite');
+        tx.objectStore('videos').delete(item.id);
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+      });
+    }
+    loadAllVideos();
+    if (showFeedback) showToast(`${expired.length} expired item(s) delete ho gaye`);
+  }
+
+  /* ================= FEATURE #13: SMART EXCLUDED APPS MODAL ================= */
+  function openUsageAccessSettings() {
+    if (isNativeApk() && typeof window.Android.openUsageAccessSettings === 'function') {
+      window.Android.openUsageAccessSettings();
+    } else {
+      showToast('Sirf Android APK mein available hai');
+    }
+  }
+
+  function openExcludedAppsModal() {
+    const permEl = document.getElementById('usagePermStatusText');
+    if (isNativeApk() && typeof window.Android.hasUsageAccessPermission === 'function') {
+      const granted = window.Android.hasUsageAccessPermission();
+      permEl.innerHTML = granted
+        ? '<span style="color:#4ade80;">✓ Usage Access Permission Granted</span>'
+        : '<span style="color:#facc15;">⚠ Usage Access Permission ON karein (neeche "Usage Perm" dabayein)</span>';
+
+      if (!installedAppsCache.length && typeof window.Android.getInstalledAppsJson === 'function') {
+        try {
+          installedAppsCache = JSON.parse(window.Android.getInstalledAppsJson() || '[]');
+        } catch (e) {
+          installedAppsCache = [];
+        }
+      }
+    } else {
+      permEl.textContent = 'Browser mode: aap manual package names add kar sakte hain.';
+    }
+
+    document.getElementById('appSearchInput').value = '';
+    renderExcludedAppsList();
+    document.getElementById('excludedAppsModal').classList.add('open');
+  }
+
+  function closeExcludedAppsModal() {
+    document.getElementById('excludedAppsModal').classList.remove('open');
+    persistSettings();
+  }
+
+  function toggleExcludedPkg(pkg) {
+    const set = new Set(settings.excludedPackages || []);
+    if (set.has(pkg)) set.delete(pkg);
+    else set.add(pkg);
+    settings.excludedPackages = Array.from(set);
+    document.getElementById('excludedCountBadge').textContent = settings.excludedPackages.length;
+    renderExcludedAppsList();
+  }
+
+  function addManualExcludedPkg() {
+    const input = document.getElementById('manualPkgInput');
+    const pkg = input.value.trim();
+    if (!pkg || !pkg.includes('.')) return showToast('Valid package name likhein (e.g. com.whatsapp)');
+    const set = new Set(settings.excludedPackages || []);
+    set.add(pkg);
+    settings.excludedPackages = Array.from(set);
+    input.value = '';
+    document.getElementById('excludedCountBadge').textContent = settings.excludedPackages.length;
+    renderExcludedAppsList();
+    showToast('App excluded list mein add ho gaya');
+  }
+
+  function renderExcludedAppsList() {
+    const q = (document.getElementById('appSearchInput').value || '').trim().toLowerCase();
+    const container = document.getElementById('excludedAppsList');
+    const selectedSet = new Set(settings.excludedPackages || []);
+
+    // Merge installed apps + any manually added packages
+    const map = new Map();
+    installedAppsCache.forEach(a => map.set(a.pkg, a.name));
+    selectedSet.forEach(pkg => { if (!map.has(pkg)) map.set(pkg, pkg); });
+
+    const list = Array.from(map.entries())
+      .map(([pkg, name]) => ({ pkg, name, selected: selectedSet.has(pkg) }))
+      .filter(a => !q || a.name.toLowerCase().includes(q) || a.pkg.toLowerCase().includes(q))
+      .sort((a, b) => (b.selected ? 1 : 0) - (a.selected ? 1 : 0) || a.name.localeCompare(b.name));
+
+    if (!list.length) {
+      container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px;">Koi app nahi mila.</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(a => `
+      <div class="app-check-item" onclick="toggleExcludedPkg('${escapeHtml(a.pkg).replace(/'/g, "\\'")}')">
+        <div class="app-check-info">
+          <div class="app-check-name">${escapeHtml(a.name)}</div>
+          <div class="app-check-pkg">${escapeHtml(a.pkg)}</div>
+        </div>
+        <span style="font-size:16px;">${a.selected ? '✅' : '⬜'}</span>
+      </div>
+    `).join('');
+  }
+
+  /* ================= FEATURE #21: BACKUP & RESTORE (MULTI-PHONE) ================= */
+  function exportBackupConfig() {
+    const onlineLinks = videos.filter(v => v.type === 'url').map(v => ({
+      name: v.name,
+      url: v.url,
+      mediaKind: v.mediaKind || 'video',
+      priority: !!v.priority,
+      expiryDate: v.expiryDate || '',
+      dailyCap: v.dailyCap || 0,
+      actionText: v.actionText || '',
+      actionUrl: v.actionUrl || '',
+      isRemote: !!v.isRemote
+    }));
+    const payload = {
+      app: 'KioskAdPlayerProV2',
+      exportedAt: new Date().toISOString(),
+      settings: settings,
+      onlineLinks: onlineLinks
+    };
+    const jsonStr = JSON.stringify(payload, null, 2);
+
+    if (isNativeApk() && typeof window.Android.shareTextReport === 'function') {
+      window.Android.shareTextReport('KioskAdPlayer_Backup.json', jsonStr);
+    } else {
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kiosk_ad_backup_${getTodayKey()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Backup file export ho gayi');
+    }
+  }
+
+  function openRestoreModal() {
+    document.getElementById('restoreJsonTextarea').value = '';
+    document.getElementById('restoreModal').classList.add('open');
+  }
+
+  function closeRestoreModal() {
+    document.getElementById('restoreModal').classList.remove('open');
+  }
+
+  document.getElementById('backupFileInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById('restoreJsonTextarea').value = reader.result || '';
+      applyRestoreFromTextarea();
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  async function applyRestoreFromTextarea() {
+    const raw = (document.getElementById('restoreJsonTextarea').value || '').trim();
+    if (!raw) return showToast('Pehle backup JSON paste ya select karein');
+    try {
+      const data = JSON.parse(raw);
+      if (data.settings && typeof data.settings === 'object') {
+        settings = { ...DEFAULT_SETTINGS, ...data.settings };
+        persistSettings();
+      }
+      let addedLinks = 0;
+      if (Array.isArray(data.onlineLinks)) {
+        for (const link of data.onlineLinks) {
+          if (!link || !link.url) continue;
+          const exists = videos.some(v => v.type === 'url' && v.url === link.url);
+          if (!exists) {
+            await new Promise((resolve) => {
+              const tx = db.transaction('videos', 'readwrite');
+              tx.objectStore('videos').add({
+                name: link.name || 'Restored Ad',
+                type: 'url',
+                mediaKind: link.mediaKind || detectMediaKindFromUrl(link.url),
+                url: link.url,
+                isRemote: !!link.isRemote,
+                size: 0,
+                duration: link.mediaKind === 'image' ? 'Poster' : 'Online',
+                thumb: link.mediaKind === 'image' ? link.url : '',
+                cached: false,
+                cachedBlob: null,
+                priority: !!link.priority,
+                expiryDate: link.expiryDate || '',
+                dailyCap: link.dailyCap || 0,
+                actionText: link.actionText || '',
+                actionUrl: link.actionUrl || '',
+                addedAt: Date.now()
+              });
+              tx.oncomplete = resolve;
+              tx.onerror = resolve;
+            });
+            addedLinks++;
+          }
+        }
+      }
+      closeRestoreModal();
+      loadAllVideos();
+      showToast(`Backup restored! (${addedLinks} links added)`);
+    } catch (e) {
+      showToast('Invalid Backup JSON format');
+    }
+  }
+
+  /* ================= VIEW NAVIGATION ================= */
+  function openView(viewId) {
+    document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+    if (viewId === 'videosView') renderMXVideoList();
+    if (viewId === 'onlineLinksView') renderOnlineOnlyList();
+    if (viewId === 'dashboardView' || viewId === 'homeView') updateHomeAndDashboardStats();
+    if (viewId === 'settingsView') syncSettingsUI();
+  }
+
+  /* ================= INDEXEDDB STORAGE ================= */
+  function initDB() {
+    try {
+      const request = indexedDB.open('KioskMXVideoDB_v2', 1);
+      request.onupgradeneeded = (e) => {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains('videos')) {
+          db.createObjectStore('videos', { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      request.onsuccess = (e) => {
+        db = e.target.result;
+        loadAllVideos(() => {
+          if (settings.autoCleanExpired) cleanExpiredVideos(false);
+          if (settings.autoSyncRemote && settings.remotePlaylistUrl) syncRemotePlaylist(false);
+        });
+      };
+      request.onerror = () => showToast('Storage open karne mein masla aaya');
+    } catch (e) {
+      showToast('Browser storage supported nahi hai');
+    }
+  }
+
+  function loadAllVideos(onLoaded) {
+    if (!db) return;
+    const tx = db.transaction('videos', 'readonly');
+    const req = tx.objectStore('videos').getAll();
+    req.onsuccess = () => {
+      videos = (req.result || []).sort((a, b) => {
+        if (!!b.priority !== !!a.priority) return b.priority ? 1 : -1;
+        return (b.addedAt || 0) - (a.addedAt || 0);
+      });
+      isDbLoaded = true;
+      updateHomeAndDashboardStats();
+      renderMXVideoList();
+      renderOnlineOnlyList();
+
+      if (pendingNativeTrigger) {
+        pendingNativeTrigger = false;
+        isServiceRunning = true;
+        playNextVideo(true);
+      }
+      if (typeof onLoaded === 'function') onLoaded();
+    };
+  }
+
+  function putVideoRecord(record) {
+    return new Promise((resolve) => {
+      const tx = db.transaction('videos', 'readwrite');
+      const req = tx.objectStore('videos').put(record);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  /* ================= LOCAL MEDIA IMPORT (VIDEOS + POSTER IMAGES #17) ================= */
+  function openAddSheet() { document.getElementById('addSheet').classList.add('open'); }
+  function closeAddSheet() { document.getElementById('addSheet').classList.remove('open'); }
+  function triggerLocalStoragePicker() {
+    closeAddSheet();
+    document.getElementById('localFileInput').click();
+  }
+
+  function detectMediaKindFromUrl(url) {
+    return /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url || '') ? 'image' : 'video';
+  }
+
+  function extractImageThumb(file) {
+    return new Promise((resolve) => {
+      try {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 240;
+            canvas.height = 144;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve({ duration: 'Poster', thumb: canvas.toDataURL('image/jpeg', 0.65) });
+          };
+          img.onerror = () => resolve({ duration: 'Poster', thumb: '' });
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve({ duration: 'Poster', thumb: '' });
+        reader.readAsDataURL(file);
+      } catch (e) {
+        resolve({ duration: 'Poster', thumb: '' });
+      }
+    });
+  }
+
+  function extractVideoMetadata(file) {
+    return new Promise((resolve) => {
+      const fallback = { duration: '', thumb: '' };
+      try {
+        const tempVideo = document.createElement('video');
+        const tempUrl = URL.createObjectURL(file);
+        let settled = false;
+        const finish = (result) => {
+          if (settled) return;
+          settled = true;
+          URL.revokeObjectURL(tempUrl);
+          resolve(result);
+        };
+        const timer = setTimeout(() => finish(fallback), 3500);
+        tempVideo.preload = 'metadata';
+        tempVideo.muted = true;
+        tempVideo.playsInline = true;
+        tempVideo.src = tempUrl;
+        tempVideo.onloadeddata = () => {
+          const dur = isFinite(tempVideo.duration) ? formatDuration(tempVideo.duration) : '';
+          tempVideo.currentTime = Math.min(1, (tempVideo.duration || 1) / 3);
+          tempVideo.onseeked = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 240;
+              canvas.height = 144;
+              canvas.getContext('2d').drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+              clearTimeout(timer);
+              finish({ duration: dur, thumb: canvas.toDataURL('image/jpeg', 0.65) });
+            } catch (err) {
+              clearTimeout(timer);
+              finish({ duration: dur, thumb: '' });
+            }
+          };
+        };
+        tempVideo.onerror = () => { clearTimeout(timer); finish(fallback); };
+      } catch (e) { resolve(fallback); }
+    });
+  }
+
+  document.getElementById('localFileInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    showToast(`${files.length} file(s) add ho rahi hain...`);
+    for (const file of files) {
+      const isImg = (file.type || '').startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name);
+      const meta = isImg ? await extractImageThumb(file) : await extractVideoMetadata(file);
+      await new Promise((resolve) => {
+        const tx = db.transaction('videos', 'readwrite');
+        tx.objectStore('videos').add({
+          name: file.name,
+          type: 'file',
+          mediaKind: isImg ? 'image' : 'video',
+          blob: file,
+          size: file.size || 0,
+          duration: meta.duration,
+          thumb: meta.thumb,
+          priority: false,
+          expiryDate: '',
+          dailyCap: 0,
+          actionText: '',
+          actionUrl: '',
+          addedAt: Date.now()
+        });
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+      });
+    }
+    e.target.value = '';
+    loadAllVideos();
+    showToast(`${files.length} offline item(s) save ho gayin`);
+  });
+
+  /* ================= ONLINE LINKS & AUTO-CACHING ================= */
+  async function addOnlineLink() {
+    const urlInput = document.getElementById('onlineUrlInput');
+    const titleInput = document.getElementById('onlineTitleInput');
+    const kindInput = document.getElementById('onlineKindInput');
+    const ctaTextInput = document.getElementById('onlineCtaTextInput');
+    const ctaUrlInput = document.getElementById('onlineCtaUrlInput');
+    const url = urlInput.value.trim();
+
+    if (!url || !/^https?:\/\//i.test(url)) return showToast('Valid http:// ya https:// link paste karein');
+
+    const mediaKind = kindInput.value === 'auto' ? detectMediaKindFromUrl(url) : kindInput.value;
+    const derivedName = titleInput.value.trim() || url.split('/').pop().split('?')[0] || (mediaKind === 'image' ? 'Online Poster' : 'Online Video');
+
+    const record = {
+      name: derivedName,
+      type: 'url',
+      mediaKind: mediaKind,
+      url: url,
+      size: 0,
+      duration: mediaKind === 'image' ? 'Poster' : 'Online',
+      thumb: mediaKind === 'image' ? url : '',
+      cached: false,
+      cachedBlob: null,
+      priority: false,
+      expiryDate: '',
+      dailyCap: 0,
+      actionText: ctaTextInput.value.trim(),
+      actionUrl: ctaUrlInput.value.trim(),
+      addedAt: Date.now()
+    };
+
+    const newId = await new Promise((resolve) => {
+      const tx = db.transaction('videos', 'readwrite');
+      const req = tx.objectStore('videos').add(record);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+
+    urlInput.value = '';
+    titleInput.value = '';
+    ctaTextInput.value = '';
+    ctaUrlInput.value = '';
+    loadAllVideos();
+    showToast('Online link add ho gaya');
+
+    if (settings.autoCacheOnline && newId) {
+      record.id = newId;
+      cacheSingleOnlineVideo(record, false);
+    }
+  }
+
+  async function cacheSingleOnlineVideo(videoItem, showFeedback = true) {
+    if (!videoItem || videoItem.type !== 'url' || !videoItem.url) return false;
+    try {
+      if (showFeedback) showToast(`Caching "${videoItem.name}"...`);
+      const resp = await fetch(videoItem.url);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const blob = await resp.blob();
+      if (!blob || blob.size < 500) throw new Error('Invalid media');
+
+      videoItem.cachedBlob = blob;
+      videoItem.cached = true;
+      videoItem.size = blob.size;
+      await putVideoRecord(videoItem);
+      loadAllVideos();
+      if (showFeedback) showToast(`Cached offline: ${videoItem.name}`);
+      return true;
+    } catch (e) {
+      if (showFeedback) showToast('Cache nahi ho saka (direct stream chalegi)');
+      return false;
+    }
+  }
+
+  async function cacheAllOnlineVideos() {
+    const uncached = videos.filter(v => v.type === 'url' && !v.cached);
+    if (!uncached.length) return showToast('Sab online items pehle se cached hain');
+    showToast(`${uncached.length} item(s) cache ho rahi hain...`);
+    let ok = 0;
+    for (const v of uncached) {
+      if (await cacheSingleOnlineVideo(v, false)) ok++;
+    }
+    showToast(`${ok}/${uncached.length} items offline cache ho gayin`);
+  }
+
+  /* ================= REMOTE PLAYLIST SYNC ================= */
+  function saveRemotePlaylistUrl() {
+    settings.remotePlaylistUrl = document.getElementById('remotePlaylistUrlInput').value.trim();
+    persistSettings();
+    showToast('Remote Playlist URL save ho gaya');
+  }
+
+  async function syncRemotePlaylist(manual = false) {
+    const url = (document.getElementById('remotePlaylistUrlInput').value || settings.remotePlaylistUrl || '').trim();
+    if (!url || !/^https?:\/\//i.test(url)) {
+      if (manual) showToast('Pehle valid JSON playlist URL save karein');
+      return;
+    }
+    settings.remotePlaylistUrl = url;
+    if (manual) showToast('Remote playlist sync ho rahi hai...');
+
+    try {
+      const resp = await fetch(url, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('Network error');
+      const list = await resp.json();
+      if (!Array.isArray(list)) throw new Error('JSON must be an array');
+
+      const remoteUrls = new Set();
+      let addedCount = 0;
+
+      for (const entry of list) {
+        if (!entry || !entry.url) continue;
+        remoteUrls.add(entry.url);
+        const kind = entry.mediaKind || detectMediaKindFromUrl(entry.url);
+        const existing = videos.find(v => v.isRemote && v.url === entry.url);
+        if (existing) {
+          existing.name = entry.title || existing.name;
+          existing.mediaKind = kind;
+          existing.actionUrl = entry.actionUrl || '';
+          existing.actionText = entry.actionText || '';
+          existing.priority = !!entry.priority;
+          existing.expiryDate = entry.expiryDate || '';
+          existing.dailyCap = parseInt(entry.dailyCap, 10) || 0;
+          await putVideoRecord(existing);
+        } else {
+          const rec = {
+            name: entry.title || entry.url.split('/').pop().split('?')[0] || 'Remote Ad',
+            type: 'url',
+            mediaKind: kind,
+            url: entry.url,
+            isRemote: true,
+            size: 0,
+            duration: kind === 'image' ? 'Poster' : 'Online',
+            thumb: kind === 'image' ? entry.url : '',
+            cached: false,
+            cachedBlob: null,
+            priority: !!entry.priority,
+            expiryDate: entry.expiryDate || '',
+            dailyCap: parseInt(entry.dailyCap, 10) || 0,
+            actionText: entry.actionText || '',
+            actionUrl: entry.actionUrl || '',
+            addedAt: Date.now()
+          };
+          const newId = await new Promise((resolve) => {
+            const tx = db.transaction('videos', 'readwrite');
+            const req = tx.objectStore('videos').add(rec);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          });
+          addedCount++;
+          if (settings.autoCacheOnline && newId) {
+            rec.id = newId;
+            cacheSingleOnlineVideo(rec, false);
+          }
+        }
+      }
+
+      for (const v of videos) {
+        if (v.isRemote && !remoteUrls.has(v.url)) {
+          await new Promise((resolve) => {
+            const tx = db.transaction('videos', 'readwrite');
+            tx.objectStore('videos').delete(v.id);
+            tx.oncomplete = resolve;
+            tx.onerror = resolve;
+          });
+        }
+      }
+
+      settings.lastSyncTime = Date.now();
+      persistSettings();
+      loadAllVideos();
+      if (manual) showToast(`Sync complete! (${addedCount} new)`);
+    } catch (e) {
+      if (manual) showToast('Remote sync fail ho gaya — URL check karein');
+    }
+  }
+
+  /* ================= PRIORITY, EXPIRY & DAILY CAP EDIT MODAL ================= */
+  function isVideoExpired(v) {
+    if (!v || !v.expiryDate) return false;
+    return getTodayKey() > v.expiryDate;
+  }
+
+  async function toggleVideoPriority(id) {
+    const item = videos.find(v => v.id === id);
+    if (!item) return;
+    item.priority = !item.priority;
+    await putVideoRecord(item);
+    loadAllVideos();
+    showToast(item.priority ? '⭐ High Priority set' : 'Normal Priority set');
+  }
+
+  function openEditVideoModal(id) {
+    const item = videos.find(v => v.id === id);
+    if (!item) return;
+    editingVideoId = id;
+    document.getElementById('editVideoNameDisplay').textContent = item.name;
+    document.getElementById('editPriorityToggle').checked = !!item.priority;
+    document.getElementById('editDailyCapInput').value = item.dailyCap || 0;
+    document.getElementById('editExpiryInput').value = item.expiryDate || '';
+    document.getElementById('editActionTextInput').value = item.actionText || '';
+    document.getElementById('editActionUrlInput').value = item.actionUrl || '';
+
+    const cacheBtn = document.getElementById('editCacheNowBtn');
+    cacheBtn.style.display = (item.type === 'url' && !item.cached) ? 'block' : 'none';
+    document.getElementById('editVideoModal').classList.add('open');
+  }
+
+  function closeEditVideoModal() {
+    editingVideoId = null;
+    document.getElementById('editVideoModal').classList.remove('open');
+  }
+
+  async function saveEditVideoModal() {
+    const item = videos.find(v => v.id === editingVideoId);
+    if (!item) return;
+    item.priority = document.getElementById('editPriorityToggle').checked;
+    item.dailyCap = Math.max(0, parseInt(document.getElementById('editDailyCapInput').value, 10) || 0);
+    item.expiryDate = document.getElementById('editExpiryInput').value || '';
+    item.actionText = document.getElementById('editActionTextInput').value.trim();
+    item.actionUrl = document.getElementById('editActionUrlInput').value.trim();
+    await putVideoRecord(item);
+    closeEditVideoModal();
+    loadAllVideos();
+    showToast('Ad settings saved');
+  }
+
+  async function cacheEditingVideoNow() {
+    const item = videos.find(v => v.id === editingVideoId);
+    if (!item) return;
+    closeEditVideoModal();
+    await cacheSingleOnlineVideo(item, true);
+  }
+
+  /* ================= DATE FILTERING, ACTIVE HOURS & DAILY CAPS (#18) ================= */
+  function matchesDateRange(addedAt, range) {
+    if (range === 'all') return true;
+    const now = new Date();
+    const itemDate = new Date(addedAt || 0);
+    if (range === 'today') {
+      return itemDate.getFullYear() === now.getFullYear() &&
+        itemDate.getMonth() === now.getMonth() &&
+        itemDate.getDate() === now.getDate();
+    }
+    const diffMs = Date.now() - itemDate.getTime();
+    if (range === 'week') return diffMs <= 7 * 24 * 60 * 60 * 1000;
+    if (range === 'month') return diffMs <= 30 * 24 * 60 * 60 * 1000;
+    return true;
+  }
+
+  function isWithinActiveHoursJS() {
+    if (!settings.activeHoursEnabled) return true;
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const [sH, sM] = (settings.activeStartTime || '09:00').split(':').map(n => parseInt(n, 10) || 0);
+    const [eH, eM] = (settings.activeEndTime || '22:00').split(':').map(n => parseInt(n, 10) || 0);
+    const startTotal = sH * 60 + sM;
+    const endTotal = eH * 60 + eM;
+    return startTotal <= endTotal
+      ? (nowMin >= startTotal && nowMin < endTotal)
+      : (nowMin >= startTotal || nowMin < endTotal);
+  }
+
+  function isGlobalDailyLimitReached() {
+    ensureAnalyticsDay();
+    return settings.maxDailyPlays > 0 && analytics.todayPlays >= settings.maxDailyPlays;
+  }
+
+  function getEligiblePlaybackVideos() {
+    ensureAnalyticsDay();
+    return videos.filter((v) => {
+      if (isVideoExpired(v)) return false;
+      if (v.dailyCap > 0 && (analytics.todayByVideo[String(v.id)] || 0) >= v.dailyCap) return false;
+      const sourceMatch =
+        settings.playSource === 'both' ||
+        (settings.playSource === 'offline' && (v.type === 'file' || v.cached)) ||
+        (settings.playSource === 'online' && v.type === 'url');
+      const dateMatch = matchesDateRange(v.addedAt, settings.playDateRange);
+      return sourceMatch && dateMatch;
+    });
+  }
+
+  function buildWeightedPool(eligible) {
+    const weighted = [];
+    eligible.forEach(v => {
+      weighted.push(v);
+      if (v.priority) { weighted.push(v); weighted.push(v); }
+    });
+    return weighted;
+  }
+
+  function formatRelativeDate(ts) {
+    if (!ts) return 'Unknown';
+    if (matchesDateRange(ts, 'today')) return 'Today';
+    const diffDays = Math.floor((Date.now() - ts) / (24 * 60 * 60 * 1000));
+    if (diffDays <= 7) return `${diffDays}d ago`;
+    if (diffDays <= 30) return 'Last Month';
+    return new Date(ts).toLocaleDateString();
+  }
+
+  function formatDuration(sec) {
+    const s = Math.floor(sec || 0);
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return '';
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  /* ================= RENDER MX PLAYER LIBRARY ================= */
+  function setLibraryDateFilter(range) {
+    libDateFilter = range;
+    document.querySelectorAll('#libraryDateFilters .filter-chip').forEach(el => el.classList.toggle('active', el.dataset.range === range));
+    renderMXVideoList();
+  }
+
+  function setLibrarySourceFilter(src) {
+    libSourceFilter = src;
+    document.querySelectorAll('#librarySourceTabs .source-tab').forEach(el => el.classList.toggle('active', el.dataset.src === src));
+    renderMXVideoList();
+  }
+
+  function renderMXVideoList() {
+    const container = document.getElementById('mxVideoList');
+    const filtered = videos.filter(v => {
+      const srcOk =
+        libSourceFilter === 'all' ||
+        (libSourceFilter === 'image' ? v.mediaKind === 'image' : v.type === libSourceFilter);
+      const dateOk = matchesDateRange(v.addedAt, libDateFilter);
+      return srcOk && dateOk;
+    });
+
+    document.getElementById('mxLibrarySubtitle').textContent = `${filtered.length} of ${videos.length} items`;
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">Koi Media Nahi Mili</div>
+          <div style="font-size:12px;">Neeche <b>+</b> button daba kar Videos ya Poster Images add karein.</div>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = filtered.map(v => {
+      const expired = isVideoExpired(v);
+      const isImg = v.mediaKind === 'image';
+      const todayCount = analytics.todayByVideo[String(v.id)] || 0;
+      return `
+      <div class="mx-item ${v.priority ? 'priority-item' : ''} ${expired ? 'expired-item' : ''}">
+        <div class="mx-thumb-wrap" onclick="previewLibraryVideo(${v.id})">
+          ${v.thumb
+            ? `<img src="${v.thumb}" alt="thumb">`
+            : `<div style="font-size:22px;color:${isImg ? '#f472b6' : (v.type === 'file' ? '#4ade80' : '#a5b4fc')};">${isImg ? '🖼️' : (v.type === 'file' ? '🎬' : '🌐')}</div>`}
+          <div class="mx-play-icon">${isImg ? '👁' : '▶'}</div>
+          ${v.duration ? `<span class="mx-duration">${escapeHtml(v.duration)}</span>` : ''}
+        </div>
+        <div class="mx-meta" onclick="previewLibraryVideo(${v.id})">
+          <div class="mx-title">${escapeHtml(v.name)}</div>
+          <div class="mx-tags">
+            ${isImg ? '<span class="pill-image">Poster</span>' : ''}
+            <span class="${v.type === 'file' ? 'pill-offline' : 'pill-online'}">${v.type === 'file' ? 'Offline' : (v.isRemote ? 'Remote' : 'Online')}</span>
+            ${v.cached ? '<span class="pill-cached">Cached</span>' : ''}
+            ${v.priority ? '<span class="pill-priority">⭐ 3x</span>' : ''}
+            ${v.dailyCap ? `<span>Cap: ${todayCount}/${v.dailyCap}</span>` : ''}
+            ${expired ? '<span class="pill-expired">Expired</span>' : (v.expiryDate ? `<span>Exp: ${v.expiryDate}</span>` : '')}
+            ${v.actionUrl ? '<span class="pill-cta">↗ Link</span>' : ''}
+            ${v.size ? `<span>${formatBytes(v.size)}</span>` : ''}
+            <span>• ${formatRelativeDate(v.addedAt)}</span>
+          </div>
+        </div>
+        <div class="mx-actions">
+          <button class="mx-mini-btn star ${v.priority ? 'active' : ''}" onclick="toggleVideoPriority(${v.id})" title="Priority">⭐</button>
+          <button class="mx-mini-btn" onclick="openEditVideoModal(${v.id})" title="Edit">✏️</button>
+          <button class="mx-mini-btn del" onclick="openDeleteModal(${v.id}, '${escapeHtml(v.name).replace(/'/g, "\\'")}')" title="Delete">🗑</button>
+        </div>
+      </div>
+    `;
+    }).join('');
+  }
+
+  function renderOnlineOnlyList() {
+    const container = document.getElementById('onlineOnlyList');
+    const onlineVideos = videos.filter(v => v.type === 'url');
+    document.getElementById('onlineLinksCount').textContent = onlineVideos.length;
+    if (!onlineVideos.length) {
+      container.innerHTML = '<div style="font-size:12px;color:var(--text-secondary);text-align:center;padding:16px;">Abhi koi online link add nahi hai.</div>';
+      return;
+    }
+    container.innerHTML = onlineVideos.map(v => `
+      <div class="mx-item">
+        <div class="mx-meta" onclick="previewLibraryVideo(${v.id})">
+          <div class="mx-title">${escapeHtml(v.name)}</div>
+          <div class="mx-tags">
+            ${v.mediaKind === 'image' ? '<span class="pill-image">Poster</span>' : ''}
+            <span class="pill-online">${v.isRemote ? 'Remote' : 'Online'}</span>
+            ${v.cached ? '<span class="pill-cached">Cached Offline</span>' : '<span>Stream Only</span>'}
+            ${v.actionUrl ? '<span class="pill-cta">↗ Link</span>' : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="mx-mini-btn" onclick="openEditVideoModal(${v.id})">✏️</button>
+          <button class="mx-mini-btn del" onclick="openDeleteModal(${v.id}, '${escapeHtml(v.name).replace(/'/g, "\\'")}')">🗑</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* ================= PREVIEW & DELETE ================= */
+  function previewLibraryVideo(id) {
+    const item = videos.find(v => v.id === id);
+    if (!item) return;
+    const modal = document.getElementById('previewModal');
+    const vid = document.getElementById('previewVideo');
+    const img = document.getElementById('previewImage');
+    document.getElementById('previewTitle').textContent = item.name;
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; }
+
+    let src = item.url;
+    if (item.type === 'file' && item.blob) {
+      previewObjectUrl = URL.createObjectURL(item.blob);
+      src = previewObjectUrl;
+    } else if (item.cached && item.cachedBlob) {
+      previewObjectUrl = URL.createObjectURL(item.cachedBlob);
+      src = previewObjectUrl;
+    }
+
+    if (item.mediaKind === 'image') {
+      vid.style.display = 'none';
+      img.style.display = 'block';
+      img.src = src;
+    } else {
+      img.style.display = 'none';
+      vid.style.display = 'block';
+      vid.src = src;
+      vid.play().catch(() => {});
+    }
+    modal.style.display = 'flex';
+  }
+
+  function closePreview() {
+    const modal = document.getElementById('previewModal');
+    const vid = document.getElementById('previewVideo');
+    const img = document.getElementById('previewImage');
+    vid.pause(); vid.src = ''; img.src = '';
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; }
+    modal.style.display = 'none';
+  }
+
+  function openDeleteModal(id, name) {
+    pendingDeleteId = id;
+    document.getElementById('deleteModalText').textContent = `"${name}" ko library se delete karein?`;
+    document.getElementById('deleteModal').classList.add('open');
+  }
+  function closeDeleteModal() { pendingDeleteId = null; document.getElementById('deleteModal').classList.remove('open'); }
+  function confirmDeleteVideo() {
+    if (pendingDeleteId == null) return;
+    const tx = db.transaction('videos', 'readwrite');
+    tx.objectStore('videos').delete(pendingDeleteId);
+    tx.oncomplete = () => { closeDeleteModal(); loadAllVideos(); showToast('Item delete ho gaya'); };
+  }
+
+  /* ================= PASSWORD MODAL ================= */
+  function openPasswordModal(title, desc, onSuccess) {
+    activePasswordAction = onSuccess;
+    document.getElementById('pwdModalTitle').textContent = title;
+    document.getElementById('pwdModalDesc').textContent = desc;
+    document.getElementById('pwdModalError').textContent = '';
+    const input = document.getElementById('pwdVerifyInput');
+    input.value = '';
+    document.getElementById('passwordModal').classList.add('open');
+    setTimeout(() => input.focus(), 80);
+  }
+  function closePasswordModal() { activePasswordAction = null; document.getElementById('passwordModal').classList.remove('open'); }
+  function submitPasswordModal() {
+    if (document.getElementById('pwdVerifyInput').value.trim() === settings.password) {
+      const cb = activePasswordAction; closePasswordModal(); if (typeof cb === 'function') cb();
+    } else {
+      document.getElementById('pwdModalError').textContent = 'Galat PIN! Dobara try karein.';
+    }
+  }
+  document.getElementById('pwdVerifyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPasswordModal(); });
+
+  function requestPasswordForSettings() { openPasswordModal('Settings Locked 🔒', 'Settings open karne ke liye PIN enter karein.', () => openView('settingsView')); }
+  function requestPasswordForTotalVideos() { openPasswordModal('Total Media Locked 🔒', 'Media library open karne ke liye PIN enter karein.', () => openView('videosView')); }
+  function requestPasswordForLinks() { openPasswordModal('Online Links & Sync Locked 🔒', 'Links aur sync ke liye PIN enter karein.', () => openView('onlineLinksView')); }
+  function requestPasswordForStop() { openPasswordModal('Stop Service 🔒', 'Background service band karne ke liye PIN enter karein.', () => stopService()); }
+
+  function handleSecretStopTap() {
+    secretTapCount++; clearTimeout(secretTapTimer);
+    if (secretTapCount >= 5) { secretTapCount = 0; requestPasswordForStop(); }
+    else { secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2200); }
+  }
+
+  /* ================= STATS & UI SYNC ================= */
+  function updateHomeAndDashboardStats() {
+    ensureAnalyticsDay();
+    const total = videos.length;
+    const offlineOrCached = videos.filter(v => v.type === 'file' || v.cached).length;
+    const postersCount = videos.filter(v => v.mediaKind === 'image').length;
+    const eligible = getEligiblePlaybackVideos().length;
+
+    document.getElementById('navVideoBadge').textContent = total;
+    document.getElementById('homeEligibleCount').textContent = `${eligible} Item${eligible === 1 ? '' : 's'}`;
+    document.getElementById('homeIntervalText').textContent = `${settings.intervalMin} min`;
+    document.getElementById('homeSkipText').textContent = `${settings.skipSec}s`;
+
+    const pills = [];
+    if (settings.activeHoursEnabled) pills.push(`⏰ ${settings.activeStartTime}–${settings.activeEndTime}`);
+    if (settings.maxDailyPlays > 0) pills.push(`📊 Cap ${analytics.todayPlays}/${settings.maxDailyPlays}`);
+    if (settings.lowBatteryEnabled) pills.push(`🔋 Pause ≤${settings.lowBatteryThreshold}%`);
+    if (settings.excludedAppsEnabled && (settings.excludedPackages || []).length) pills.push(`🛡️ ${(settings.excludedPackages || []).length} Apps`);
+    document.getElementById('homePillsWrap').innerHTML = pills.map(p => `<span class="schedule-pill">${p}</span>`).join('');
+
+    const srcLabels = { both: 'Both', offline: 'Offline Only', online: 'Online Only' };
+    const dateLabels = { all: 'All Time', today: 'Today', week: 'Last Week', month: 'Last Month' };
+    document.getElementById('homeModeChip').textContent = `${srcLabels[settings.playSource]} • ${dateLabels[settings.playDateRange]}`;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statOffline').textContent = offlineOrCached;
+    document.getElementById('statPosters').textContent = postersCount;
+    document.getElementById('statDailyCap').textContent = settings.maxDailyPlays > 0
+      ? `${analytics.todayPlays}/${settings.maxDailyPlays}`
+      : `${analytics.todayPlays}/∞`;
+
+    document.getElementById('dashExcludedStatus').textContent = settings.excludedAppsEnabled
+      ? `ON (${(settings.excludedPackages || []).length} apps)`
+      : 'OFF';
+    document.getElementById('dashBatteryStatus').textContent = settings.lowBatteryEnabled
+      ? `ON (≤${settings.lowBatteryThreshold}%)`
+      : 'OFF';
+    document.getElementById('dashRecentsStatus').textContent = settings.hideFromRecents ? 'ON' : 'OFF';
+    document.getElementById('dashHoursStatus').textContent = settings.activeHoursEnabled
+      ? `${settings.activeStartTime} - ${settings.activeEndTime}`
+      : '24/7 Active';
+
+    renderDashboardAnalytics();
+    renderStorageManager();
+  }
+
+  /* ================= FULLSCREEN & KIOSK BLOCKING ================= */
+  async function requestWakeLock() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  async function enterFullscreen() {
+    const el = document.documentElement;
+    try { if (el.requestFullscreen) await el.requestFullscreen(); else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen(); } catch (e) {}
+  }
+  function exitFullscreenSafe() {
+    try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
+  }
+  function trapBackButton() { history.pushState(null, '', location.href); }
+  window.addEventListener('popstate', () => { if (isServiceRunning) history.pushState(null, '', location.href); });
+  window.addEventListener('keydown', (e) => { if (isVideoPlaying && !canCloseAd) e.preventDefault(); });
+  window.addEventListener('contextmenu', (e) => { if (isServiceRunning) e.preventDefault(); });
+
+  /* ================= CORE BACKGROUND SERVICE & ALARM LOOP ================= */
+  function isNativeApk() {
+    return typeof window.Android !== 'undefined' && typeof window.Android.minimizeApp === 'function';
+  }
+
+  window.triggerAdFromNative = function () {
+    isServiceRunning = true;
+    if (!isDbLoaded) { pendingNativeTrigger = true; return; }
+    playNextVideo(true);
+  };
+
+  async function startService() {
+    const pool = getEligiblePlaybackVideos();
+    if (pool.length === 0) return showToast('Active filter/cap mein koi valid media nahi hai');
+    if (isGlobalDailyLimitReached()) return showToast('Aaj ki Daily Play Limit poori ho chuki hai');
+
+    syncConfigToNative();
+    isServiceRunning = true;
+    pendingPlayOnUnlock = false;
+
+    if (isNativeApk() && typeof window.Android.startBackgroundService === 'function') {
+      try { window.Android.startBackgroundService(); } catch (e) {}
+    } else {
+      document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('active'));
+      standbyScreen.style.display = 'block';
+    }
+
+    trapBackButton();
+    await enterFullscreen();
+    await requestWakeLock();
+
+    playNextVideo(true);
+
+    if (!isNativeApk()) {
+      clearInterval(loopInterval);
+      loopInterval = setInterval(checkTimerTick, 1000);
+    }
+  }
+
+  function stopService() {
+    isServiceRunning = false;
+    isVideoPlaying = false;
+    pendingPlayOnUnlock = false;
+    clearInterval(loopInterval);
+    clearInterval(skipTimer);
+    clearInterval(posterProgressTimer);
+
+    if (isNativeApk() && typeof window.Android.stopNativeService === 'function') {
+      window.Android.stopNativeService();
+      window.Android.setAdPlayingState(false);
+      if (typeof window.Android.setScreenOrientation === 'function') window.Android.setScreenOrientation('unspecified');
+    }
+
+    adVideo.pause(); adVideo.src = ''; adImage.src = '';
+    if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+
+    videoOverlay.style.display = 'none';
+    standbyScreen.style.display = 'none';
+
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    exitFullscreenSafe();
+    openView('homeView');
+  }
+
+  function scheduleNextVideo() { nextPlayTimestamp = Date.now() + settings.intervalMin * 60 * 1000; }
+
+  function checkTimerTick() {
+    if (!isServiceRunning || isVideoPlaying) return;
+    if (!isWithinActiveHoursJS() || isGlobalDailyLimitReached()) return;
+    if (nextPlayTimestamp - Date.now() <= 0) {
+      if (document.hidden) pendingPlayOnUnlock = true;
+      else playNextVideo(false);
+    }
+  }
+
+  document.addEventListener('visibilitychange', async () => {
+    if (!isServiceRunning) return;
+    if (document.hidden) {
+      if (isVideoPlaying && currentPlayingItem && currentPlayingItem.mediaKind !== 'image' && !adVideo.paused) {
+        adVideo.pause();
+      }
+    } else {
+      await requestWakeLock();
+      if (isVideoPlaying && currentPlayingItem && currentPlayingItem.mediaKind !== 'image' && adVideo.paused && !adVideo.ended) {
+        await enterFullscreen();
+        adVideo.play().catch(() => {});
+      } else if (!isNativeApk() && !isVideoPlaying && isWithinActiveHoursJS() && !isGlobalDailyLimitReached() && (pendingPlayOnUnlock || Date.now() >= nextPlayTimestamp)) {
+        pendingPlayOnUnlock = false;
+        playNextVideo(false);
+      }
+    }
+  });
+
+  /* ================= PRO PLAYBACK ENGINE (VIDEO + IMAGE POSTER #17 + WATERMARK #19) ================= */
+  function applyNativeOrientation(mode) {
+    if (isNativeApk() && typeof window.Android.setScreenOrientation === 'function') {
+      try { window.Android.setScreenOrientation(mode); } catch (e) {}
+    }
+  }
+
+  function toggleAdMute() {
+    adVideo.muted = !adVideo.muted;
+    muteToggleBtn.textContent = adVideo.muted ? '🔇' : '🔊';
+  }
+
+  function triggerAdActionUrl() {
+    if (!currentPlayingItem || !currentPlayingItem.actionUrl) return;
+    recordAnalyticsEvent(currentPlayingItem, 'click');
+    const url = currentPlayingItem.actionUrl;
+    if (isNativeApk() && typeof window.Android.openExternalUrl === 'function') {
+      try { window.Android.openExternalUrl(url); } catch (e) {}
+    } else {
+      window.open(url, '_blank');
+    }
+  }
+
+  function scheduleAndMinimizeSilently() {
+    if (isNativeApk()) {
+      const delayMs = settings.intervalMin * 60 * 1000;
+      try {
+        if (typeof window.Android.scheduleNextAdAndMinimize === 'function') {
+          window.Android.scheduleNextAdAndMinimize(delayMs);
+        }
+      } catch (e) {}
+    } else {
+      scheduleNextVideo();
+    }
+  }
+
+  async function playNextVideo(forceNative = false) {
+    if (!isServiceRunning) return;
+    if (!forceNative && document.hidden) return;
+    if (settings.autoCleanExpired) cleanExpiredVideos(false);
+
+    if ((!forceNative && !isWithinActiveHoursJS()) || isGlobalDailyLimitReached()) {
+      scheduleAndMinimizeSilently();
+      return;
+    }
+
+    const eligible = getEligiblePlaybackVideos();
+    if (eligible.length === 0) {
+      scheduleAndMinimizeSilently();
+      return;
+    }
+
+    const weightedPool = buildWeightedPool(eligible);
+    isVideoPlaying = true;
+    canCloseAd = false;
+    pendingPlayOnUnlock = false;
+
+    let item;
+    if (settings.playOrder === 'shuffle') {
+      item = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+    } else {
+      item = weightedPool[currentIndex % weightedPool.length];
+      currentIndex = (currentIndex + 1) % weightedPool.length;
+      try { localStorage.setItem('kiosk_ad_idx', String(currentIndex)); } catch (e) {}
+    }
+
+    currentPlayingItem = item;
+    recordAnalyticsEvent(item, 'play');
+
+    if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+
+    let mediaSrc = item.url;
+    if (item.type === 'file' && item.blob) {
+      currentObjectUrl = URL.createObjectURL(item.blob);
+      mediaSrc = currentObjectUrl;
+    } else if (item.cached && item.cachedBlob) {
+      currentObjectUrl = URL.createObjectURL(item.cachedBlob);
+      mediaSrc = currentObjectUrl;
+    }
+
+    const isImg = item.mediaKind === 'image';
+
+    // Fit mode & Rotation
+    adVideo.classList.toggle('fill-mode', settings.videoFit === 'cover');
+    adImage.classList.toggle('fill-mode', settings.videoFit === 'cover');
+    if (settings.rotationMode === 'landscape') applyNativeOrientation('landscape');
+    else if (settings.rotationMode === 'portrait') applyNativeOrientation('portrait');
+
+    // Feature #19: Custom Brand Watermark / Subtle Ad Badge
+    if (settings.watermarkEnabled) {
+      adWatermarkBadge.textContent = settings.watermarkText || 'Ad';
+      adWatermarkBadge.style.display = 'block';
+    } else {
+      adWatermarkBadge.style.display = 'none';
+    }
+
+    // Action CTA Button
+    if (item.actionUrl) {
+      adActionBtn.textContent = `${item.actionText || 'Learn More'} ↗`;
+      adActionBtn.style.display = 'block';
+    } else {
+      adActionBtn.style.display = 'none';
+    }
+
+    topProgressBar.style.width = '0%';
+    closeAdBtn.style.display = 'none';
+    countdownBadge.style.display = 'flex';
+    countdownBadge.textContent = String(settings.skipSec);
+    videoOverlay.style.display = 'block';
+
+    if (isNativeApk() && typeof window.Android.setAdPlayingState === 'function') {
+      window.Android.setAdPlayingState(true);
+    }
+
+    await enterFullscreen();
+    trapBackButton();
+
+    clearInterval(skipTimer);
+    clearInterval(posterProgressTimer);
+
+    if (isImg) {
+      // Feature #17: Image / Poster Banner Playback
+      adVideo.pause();
+      adVideo.style.display = 'none';
+      muteToggleBtn.style.display = 'none';
+      adImage.style.display = 'block';
+      adImage.src = mediaSrc;
+
+      adImage.onload = () => {
+        if (isVideoPlaying && settings.rotationMode === 'video') {
+          applyNativeOrientation(adImage.naturalWidth > adImage.naturalHeight ? 'landscape' : 'portrait');
+        }
+      };
+
+      const totalPosterMs = Math.max(settings.skipSec, settings.posterDurationSec || 12) * 1000;
+      const startTime = Date.now();
+      posterProgressTimer = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, (elapsed / totalPosterMs) * 100);
+        topProgressBar.style.width = `${pct}%`;
+        if (elapsed >= totalPosterMs) {
+          clearInterval(posterProgressTimer);
+          enableCloseButton();
+          if (settings.autoCloseOnEnd) {
+            closeAdVideo(true);
+          } else if (currentPlayingItem) {
+            recordAnalyticsEvent(currentPlayingItem, 'complete');
+            currentPlayingItem = null;
+          }
+        }
+      }, 100);
+    } else {
+      // Video Playback
+      adImage.style.display = 'none';
+      adImage.src = '';
+      adVideo.style.display = 'block';
+      adVideo.src = mediaSrc;
+
+      const startMuted = settings.soundMode === 'muted';
+      adVideo.muted = startMuted;
+      muteToggleBtn.style.display = startMuted ? 'flex' : 'none';
+      muteToggleBtn.textContent = startMuted ? '🔇' : '🔊';
+
+      adVideo.currentTime = 0;
+      adVideo.play().catch(() => {
+        adVideo.muted = true;
+        muteToggleBtn.style.display = 'flex';
+        muteToggleBtn.textContent = '🔇';
+        adVideo.play().catch(() => {});
+      });
+    }
+
+    let secondsLeft = settings.skipSec;
+    skipTimer = setInterval(() => {
+      if (!forceNative && document.hidden) return;
+      secondsLeft--;
+      if (secondsLeft > 0) {
+        countdownBadge.textContent = String(secondsLeft);
+      } else {
+        clearInterval(skipTimer);
+        enableCloseButton();
+      }
+    }, 1000);
+  }
+
+  adVideo.addEventListener('loadedmetadata', () => {
+    if (isVideoPlaying && settings.rotationMode === 'video') {
+      applyNativeOrientation(adVideo.videoWidth > adVideo.videoHeight ? 'landscape' : 'portrait');
+    }
+  });
+
+  function enableCloseButton() {
+    canCloseAd = true;
+    countdownBadge.style.display = 'none';
+    closeAdBtn.style.display = 'flex';
+  }
+
+  adVideo.addEventListener('timeupdate', () => {
+    if (adVideo.duration > 0) {
+      topProgressBar.style.width = `${(adVideo.currentTime / adVideo.duration) * 100}%`;
+    }
+  });
+
+  adVideo.addEventListener('ended', () => {
+    topProgressBar.style.width = '100%';
+    clearInterval(skipTimer);
+    enableCloseButton();
+    if (settings.autoCloseOnEnd) {
+      closeAdVideo(true);
+    } else if (currentPlayingItem) {
+      recordAnalyticsEvent(currentPlayingItem, 'complete');
+      currentPlayingItem = null;
+    }
+  });
+
+  adVideo.addEventListener('error', () => { clearInterval(skipTimer); enableCloseButton(); });
+  adImage.addEventListener('error', () => { clearInterval(skipTimer); enableCloseButton(); });
+
+  /* ================= STEALTH CLOSE ON ✕ OR AUTO-COMPLETE ================= */
+  function closeAdVideo(wasCompleted = false) {
+    if (!canCloseAd && !wasCompleted) return;
+
+    if (currentPlayingItem) {
+      recordAnalyticsEvent(currentPlayingItem, wasCompleted ? 'complete' : 'skip');
+      currentPlayingItem = null;
+    }
+
+    clearInterval(skipTimer);
+    clearInterval(posterProgressTimer);
+    adVideo.pause();
+    adVideo.src = '';
+    adImage.src = '';
+    if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+
+    videoOverlay.style.display = 'none';
+    adActionBtn.style.display = 'none';
+    muteToggleBtn.style.display = 'none';
+    adWatermarkBadge.style.display = 'none';
+    isVideoPlaying = false;
+    canCloseAd = false;
+
+    applyNativeOrientation('unspecified');
+    exitFullscreenSafe();
+    updateHomeAndDashboardStats();
+
+    if (isNativeApk()) {
+      const delayMs = settings.intervalMin * 60 * 1000;
+      try {
+        if (typeof window.Android.scheduleNextAdAndMinimize === 'function') {
+          window.Android.scheduleNextAdAndMinimize(delayMs);
+        } else {
+          window.Android.setAdPlayingState(false);
+          window.Android.scheduleNextAd(delayMs);
+          window.Android.minimizeApp();
+        }
+      } catch (e) {}
+    } else {
+      scheduleNextVideo();
+      try { if (window.opener) window.close(); } catch (e) {}
+    }
+  }
+
+  /* ================= INIT ================= */
+  initDB();
+  syncSettingsUI();
+  syncConfigToNative();
+  document.getElementById('permNative').textContent = isNativeApk() ? 'Native APK Active' : 'Browser Mode';
+</script>
+</body>
+</html>
